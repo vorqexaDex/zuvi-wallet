@@ -54,7 +54,7 @@ npm run build        # type-check and production build
 npm run preview
 ```
 
-Without a Privy app ID the app still loads and shows "Sign-in not set up". This is expected.
+Without a Privy app ID the app still loads and shows a disabled "Create wallet" button. This is expected.
 
 ## 6. Configuration
 ### Public: `public/config.js` (visible to everyone)

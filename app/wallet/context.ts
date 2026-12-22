@@ -6,6 +6,9 @@ export interface Wallet {
   ready: boolean;
   authenticated: boolean;
   address?: Address;
+  addresses: Address[];
+  selectAddress(address: Address): void;
+  importKey(privateKey: string): Promise<void>;
   login(): void;
   logout(): void;
   exportKey(): void;
@@ -17,8 +20,8 @@ export interface Wallet {
 const unavailable = async (): Promise<never> => { throw new Error("Sign-in is not configured yet"); };
 
 export const unconfiguredWallet: Wallet = {
-  configured: false, ready: true, authenticated: false,
-  login: () => {}, logout: () => {}, exportKey: () => {},
+  configured: false, ready: true, authenticated: false, addresses: [],
+  login: () => {}, logout: () => {}, exportKey: () => {}, selectAddress: () => {}, importKey: unavailable,
   sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null
 };
 

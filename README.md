@@ -24,7 +24,7 @@ price charts, or trading screens.
 ## 3. Rules that must not be broken
 1. Never put a secret in `app/`, `public/`, or any `VITE_` variable. The browser can read all of these.
 2. Never commit `.env` or `.env.local`.
-3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window.
+3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window. The one exception is Import wallet, which passes the key straight to Privy's `importWallet`.
 4. Do not hide or skip Privy's transaction confirmation window.
 5. Money amounts are `bigint` base units. Parse with `toUnits`, show with `pretty` (it rounds down).
    Never do transaction maths with JavaScript floats. Floats are only for the USD display.

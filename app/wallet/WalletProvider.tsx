@@ -1,6 +1,6 @@
-import { useMemo, type PropsWithChildren } from "react";
+import { useMemo, useState, type PropsWithChildren } from "react";
 import {
-  PrivyProvider, useExportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
+  PrivyProvider, useExportWallet, useImportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
 } from "@privy-io/react-auth";
 import { createWalletClient, custom, type Address } from "viem";
 import { getRuntimeConfig } from "../utils/runtime-config";
@@ -12,7 +12,10 @@ function PrivyBridge({ children }: PropsWithChildren) {
   const { wallets } = useWallets();
   const { sendTransaction } = useSendTransaction();
   const { exportWallet } = useExportWallet();
-  const embedded = wallets.find((w) => w.walletClientType === "privy");
+  const { importWallet } = useImportWallet();
+  const [selected, setSelected] = useState(() => localStorage.getItem("zuvi-wallet-address"));
+  const owned = wallets.filter((w) => w.walletClientType === "privy");
+  const embedded = owned.find((w) => w.address === selected) ?? owned[0];
   const address = authenticated ? (embedded?.address as Address | undefined) : undefined;
 
   const value = useMemo<Wallet>(() => {
@@ -22,6 +25,13 @@ function PrivyBridge({ children }: PropsWithChildren) {
     };
     return {
       configured: true, ready, authenticated, address, getAccessToken,
+      addresses: authenticated ? owned.map((w) => w.address as Address) : [],
+      selectAddress: (next) => { localStorage.setItem("zuvi-wallet-address", next); setSelected(next); },
+      async importKey(privateKey) {
+        const imported = await importWallet({ privateKey });
+        localStorage.setItem("zuvi-wallet-address", imported.address);
+        setSelected(imported.address);
+      },
       login: () => login(),
       logout: () => void logout(),
       exportKey: () => void exportWallet({ address: need().address }),
@@ -40,7 +50,7 @@ function PrivyBridge({ children }: PropsWithChildren) {
         });
       }
     };
-  }, [ready, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet]);
+  }, [ready, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets]);
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

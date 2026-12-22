@@ -9,14 +9,15 @@ import { ConnectButton } from "../components/ConnectPrompt";
 import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pretty } from "../utils/amount";
-import { formatUnits } from "viem";
+import { formatUnits, type Address } from "viem";
+import { ImportSheet } from "../components/ImportSheet";
 
 export function WalletPage() {
   const wallet = useWallet();
   const { address } = wallet;
   const { balances, loading, failed, refresh } = useBalances(address);
   const [prices, setPrices] = useState<Record<string, number>>({});
-  const [sheet, setSheet] = useState<"send" | "receive">();
+  const [sheet, setSheet] = useState<"send" | "receive" | "import">();
   const close = useCallback(() => setSheet(undefined), []);
 
   useEffect(() => { if (address) getPrices().then(setPrices).catch(() => setPrices({})); }, [address]);
@@ -37,6 +38,9 @@ export function WalletPage() {
 
       {!address && <ConnectButton />}
       {address && <>
+        {wallet.addresses.length > 1 && <select className="text-input" aria-label="Active wallet" value={address} onChange={(e) => wallet.selectAddress(e.target.value as Address)}>
+          {wallet.addresses.map((a) => <option key={a} value={a}>{a.slice(0, 6)}…{a.slice(-4)}</option>)}
+        </select>}
         <div className="asset-actions">
           <button type="button" onClick={() => setSheet("send")}><ArrowUpFromLine />Send</button>
           <button type="button" onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>
@@ -62,11 +66,13 @@ export function WalletPage() {
               </li>))}
             </ul>}
         <div className="account-actions">
+          <button type="button" onClick={() => setSheet("import")}><KeyRound size={14} /> Import wallet</button>
           <button type="button" onClick={wallet.exportKey}><KeyRound size={14} /> Export private key</button>
           <button type="button" onClick={wallet.logout}><LogOut size={14} /> Sign out</button>
         </div>
       </div>}
 
+      {sheet === "import" && <ImportSheet onClose={close} />}
       {sheet === "send" && <SendSheet balances={balances} onClose={close} onSent={() => void refresh()} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
     </section>

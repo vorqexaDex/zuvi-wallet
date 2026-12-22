@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, KeyRound, LogOut, RefreshCw } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, KeyRound, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
@@ -63,7 +63,6 @@ export function WalletPage() {
             </ul>}
         <div className="account-actions">
           <button type="button" onClick={wallet.exportKey}><KeyRound size={14} /> Export private key</button>
-          <button type="button" onClick={wallet.logout}><LogOut size={14} /> Sign out</button>
         </div>
       </div>}
 

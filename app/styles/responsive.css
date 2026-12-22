@@ -1,0 +1,43 @@
+/* Mobile first: index.css is the phone layout. These rules adapt it outwards. */
+.app-frame{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.balance-card strong{font-size:clamp(28px,9vw,36px);overflow-wrap:anywhere}
+.wallet-main,.wallet-side{min-width:0}
+/* iOS zooms the page when a form control is under 16px */
+@media (pointer:coarse){.selects select,.text-input{font-size:16px}}
+
+/* Small phones */
+@media (max-width:359px){
+  .app-frame{padding-left:14px;padding-right:14px}
+  .nav-item{padding:11px 12px;gap:6px}
+  .card{padding:14px}
+  .asset-actions{gap:6px}
+}
+
+/* Tablets */
+@media (min-width:700px){
+  .app-frame{max-width:640px}
+  .page-content{padding-top:40px}
+  .screen{max-width:480px;margin:0 auto}
+  .screen:has(.wallet-main){max-width:560px}
+  .backdrop{align-items:center;padding:24px}
+  .sheet{border-bottom:1px solid var(--line);border-radius:24px}
+}
+
+/* Laptops and desktops: side menu, two-column wallet */
+@media (min-width:1024px){
+  .app-frame{max-width:1120px;padding:0 32px 48px;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:72px 1fr;column-gap:48px}
+  .topbar{grid-column:1/-1;grid-row:1}
+  .page-content{grid-column:2;grid-row:2}
+  .bottom-nav{grid-column:1;grid-row:2;position:sticky;top:24px;left:auto;bottom:auto;transform:none;align-self:start;margin-top:40px;flex-direction:column;border-radius:20px;box-shadow:none}
+  .nav-item{padding:14px 18px;font-size:14px}
+  .screen:has(.wallet-main){max-width:none}
+  .screen:has(.wallet-side){display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;align-items:start}
+}
+
+/* Phones held sideways */
+@media (max-height:500px) and (max-width:1023px){
+  .topbar{height:56px}
+  .page-content{padding-top:16px}
+  .backdrop{padding:8px}
+  .sheet{max-height:96svh}
+}

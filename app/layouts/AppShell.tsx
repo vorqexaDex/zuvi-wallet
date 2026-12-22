@@ -17,7 +17,9 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
         <Logo />
         <div className="top-actions">
           <button type="button" className="icon-button" onClick={toggleTheme} aria-label={dark ? "Use light theme" : "Use dark theme"}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
-          {!wallet.authenticated && <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>Create wallet</button>}
+          {wallet.authenticated
+            ? <button type="button" className="wallet-button" onClick={wallet.logout}>Disconnect</button>
+            : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>Create wallet</button>}
         </div>
       </header>
       <main className="page-content"><Outlet /></main>

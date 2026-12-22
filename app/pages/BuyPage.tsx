@@ -72,7 +72,7 @@ export function BuyPage() {
         <input id="fiat" className="text-input" inputMode="decimal" placeholder={flow === "buy" && country.currency === "NGN" ? "10000" : "0"} value={amount} onChange={(e) => { setAmount(e.target.value); reset(); }} />
       </div>
       {badAmount && <p className="error">Enter a valid amount.</p>}
-      {!wallet.address ? <ConnectButton label={`Sign in to ${flow}`} /> :
+      {!wallet.address ? <ConnectButton label="Create wallet" /> :
         <button type="button" className={`primary-button ${flow === "buy" ? "green" : ""}`} disabled={busy || badAmount} onClick={start}>
           {busy ? "Opening…" : `Continue to ${flow} with ${country.method}`}
         </button>}

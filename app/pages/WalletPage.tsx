@@ -32,7 +32,7 @@ export function WalletPage() {
       <div className="balance-card">
         <span>Total balance</span>
         <strong>{known ? total.toLocaleString("en-US", { style: "currency", currency: "USD" }) : "--"}</strong>
-        <small>{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "Sign in with Google, X or email"}</small>
+        <small>{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "Create your wallet with Google, X or email"}</small>
       </div>
 
       {!address && <ConnectButton />}

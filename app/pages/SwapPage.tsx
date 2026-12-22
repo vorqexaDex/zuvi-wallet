@@ -118,7 +118,7 @@ export function SwapPage() {
         <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
       </dl>}
       {problem && <p className="error">{problem}</p>}
-      {!address ? <ConnectButton label="Sign in to swap" /> :
+      {!address ? <ConnectButton label="Create wallet" /> :
         <button type="button" className="primary-button" disabled={!step || Boolean(problem) || busy} onClick={swap}>
           {busy ? "Swapping…" : quoting ? "Getting best rate…" : "Swap"}
         </button>}

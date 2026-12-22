@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, KeyRound, RefreshCw } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
@@ -10,14 +10,13 @@ import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pretty } from "../utils/amount";
 import { formatUnits, type Address } from "viem";
-import { ImportSheet } from "../components/ImportSheet";
 
 export function WalletPage() {
   const wallet = useWallet();
   const { address } = wallet;
   const { balances, loading, failed, refresh } = useBalances(address);
   const [prices, setPrices] = useState<Record<string, number>>({});
-  const [sheet, setSheet] = useState<"send" | "receive" | "import">();
+  const [sheet, setSheet] = useState<"send" | "receive">();
   const close = useCallback(() => setSheet(undefined), []);
 
   useEffect(() => { if (address) getPrices().then(setPrices).catch(() => setPrices({})); }, [address]);
@@ -65,13 +64,8 @@ export function WalletPage() {
                 </a>
               </li>))}
             </ul>}
-        <div className="account-actions">
-          <button type="button" onClick={() => setSheet("import")}><KeyRound size={14} /> Import wallet</button>
-          <button type="button" onClick={wallet.exportKey}><KeyRound size={14} /> Export private key</button>
-        </div>
       </div>}
 
-      {sheet === "import" && <ImportSheet onClose={close} />}
       {sheet === "send" && <SendSheet balances={balances} onClose={close} onSent={() => void refresh()} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
     </section>

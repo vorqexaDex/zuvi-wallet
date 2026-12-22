@@ -9,7 +9,7 @@ import { ConnectButton } from "../components/ConnectPrompt";
 import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pretty } from "../utils/amount";
-import { formatUnits, type Address } from "viem";
+import { formatUnits } from "viem";
 
 export function WalletPage() {
   const wallet = useWallet();
@@ -37,9 +37,13 @@ export function WalletPage() {
 
       {!address && <ConnectButton />}
       {address && <>
-        {wallet.addresses.length > 1 && <select className="text-input" aria-label="Active wallet" value={address} onChange={(e) => wallet.selectAddress(e.target.value as Address)}>
-          {wallet.addresses.map((a) => <option key={a} value={a}>{a.slice(0, 6)}…{a.slice(-4)}</option>)}
-        </select>}
+        {wallet.addresses.length > 1 && <div className="wallet-switch" role="group" aria-label="Active wallet">
+          {wallet.addresses.map((a) => (
+            <button key={a} type="button" aria-pressed={a === address} onClick={() => wallet.selectAddress(a)}>
+              {a.slice(0, 6)}…{a.slice(-4)}
+            </button>
+          ))}
+        </div>}
         <div className="asset-actions">
           <button type="button" onClick={() => setSheet("send")}><ArrowUpFromLine />Send</button>
           <button type="button" onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>

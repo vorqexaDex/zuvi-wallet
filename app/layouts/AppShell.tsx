@@ -22,7 +22,7 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
             : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>Create wallet</button>}
         </div>
       </header>
-      <main className="page-content"><Outlet /></main>
+      <main className="page-content" key={wallet.address ?? "guest"}><Outlet /></main>
       <nav className="bottom-nav" aria-label="Main navigation">
         {nav.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}><Icon size={18} /><span>{label}</span></NavLink>

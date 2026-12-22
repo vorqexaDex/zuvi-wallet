@@ -1,0 +1,9 @@
+// Public runtime configuration. Never place private keys or secrets here.
+window.__RUNTIME_CONFIG__ = {
+  VITE_PRIVY_APP_ID: "",
+  // Every method listed here must also be enabled in the Privy dashboard.
+  VITE_PRIVY_LOGIN_METHODS: "google,twitter,email",
+  // Register this integrator name at portal.li.fi before charging a fee.
+  VITE_LIFI_INTEGRATOR: "zuvi",
+  VITE_LIFI_FEE_RATE: "0.01"
+};

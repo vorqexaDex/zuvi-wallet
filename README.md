@@ -81,7 +81,7 @@ Copy `.env.example` to start.
 
 ## 7. File map
 ```
-index.html                  Page shell; loads config.js before the app
+index.html                  Page shell and loading spinner; loads config.js before the app
 public/config.js            Public settings
 public/brand/               Logo, wordmark, favicon (owner's files, do not redraw)
 app/main.tsx                Entry; imports index.css then responsive.css
@@ -90,7 +90,7 @@ app/layouts/AppShell.tsx    Header and navigation
 app/pages/WalletPage.tsx    Balances, send, receive, export key, sign out
 app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
-app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
+app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt, StuckNotice (Retry if sign-in never loads)
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
 app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
 app/wallet/PrivyHost.tsx       Connects Privy to that interface

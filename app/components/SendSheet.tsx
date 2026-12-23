@@ -52,9 +52,13 @@ function EvmSendForm({ token, balances, busy, setBusy, onSent }:
   const gas = balances[`${token.chainId}:${NATIVE}`];
   const units = toUnits(amount, token.decimals);
   const recipient = to.trim();
+  // Tokens sent to a token's own contract are usually lost for good.
+  const toTokenContract = [token, ...TOKENS].some((t) =>
+    t.chainId === token.chainId && t.address !== NATIVE && t.address.toLowerCase() === recipient.toLowerCase());
   const problem =
     recipient && !isAddress(recipient) ? "That is not a valid wallet address." :
     recipient && recipient.toLowerCase() === NATIVE ? "You cannot send to the empty address." :
+    toTokenContract ? "That is a token contract, not a wallet. Use the recipient's wallet address." :
     amount && !units ? "Enter a valid amount." :
     units && balance !== undefined && units > balance ? `Not enough ${token.symbol}.` :
     gas === 0n ? `You need a little ${getChain(token.chainId).nativeCurrency.symbol} on ${getChain(token.chainId).name} for the network fee.` :

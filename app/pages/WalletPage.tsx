@@ -7,6 +7,7 @@ import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
 import { ReceiveSheet } from "../components/ReceiveSheet";
+import { useEvmExtra } from "../wallet/useEvmExtra";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
@@ -25,14 +26,23 @@ export function WalletPage() {
   const [chain, setChain] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
   const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
+  const evm = useEvmExtra(address);
   const close = useCallback(() => setSheet(undefined), []);
 
   useEffect(() => { if (address) getPrices().then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
 
-  const held = TOKENS.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n);
+  const allBalances = { ...balances };
+  const allPrices = { ...prices };
+  evm.extra.forEach(({ token, amount, price }) => {
+    allBalances[tokenKey(token)] = amount;
+    allPrices[tokenKey(token)] = price;
+  });
+  const extraTokens = evm.extra.map((h) => h.token);
+  const refreshAll = () => { void refresh(); void evm.refresh(); };
+  const held = [...TOKENS, ...extraTokens].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
   const visible = held.filter((t) => !chain || t.chainId === chain);
-  const unpriced = held.some((t) => prices[tokenKey(t)] === undefined);
-  const total = held.reduce((sum, t) => sum + Number(formatUnits(balances[tokenKey(t)], t.decimals)) * (prices[tokenKey(t)] ?? 0), 0);
+  const unpriced = held.some((t) => allPrices[tokenKey(t)] === undefined);
+  const total = held.reduce((sum, t) => sum + Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * (allPrices[tokenKey(t)] ?? 0), 0);
   const known = Boolean(address) && TOKENS.every((t) => balances[tokenKey(t)] !== undefined) && !unpriced && failed.length === 0;
 
   return (
@@ -66,23 +76,24 @@ export function WalletPage() {
       {address && <div className="wallet-side">
         <div className="section-title">
           <h2>Assets</h2>
-          <button type="button" className="icon-button" onClick={() => void refresh()} aria-label="Refresh balances"><RefreshCw size={15} className={loading ? "spin" : ""} /></button>
+          <button type="button" className="icon-button" onClick={refreshAll} aria-label="Refresh balances"><RefreshCw size={15} className={loading ? "spin" : ""} /></button>
         </div>
         {failed.length > 0 && <p className="error">Could not load {failed.join(", ")}. Tap refresh.</p>}
+        {evm.failed.length > 0 && <p className="note">Could not check other tokens on {evm.failed.join(", ")}.</p>}
         {visible.length === 0
           ? <div className="empty-state">{loading ? "Loading balances…" : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>
                 <a href={explorerUrl(t.chainId, `address/${address}`)} target="_blank" rel="noreferrer" title="View history on explorer">
                   <div className="asset-id"><TokenIcon token={t} /><span><strong>{t.symbol}</strong><small>{getChain(t.chainId).name}</small></span></div>
-                  <span><strong>{hidden ? "••••" : pretty(balances[tokenKey(t)], t.decimals)}</strong>
-                    <small>{hidden ? "••••" : prices[tokenKey(t)] === undefined ? "--" : `$${(Number(formatUnits(balances[tokenKey(t)], t.decimals)) * prices[tokenKey(t)]).toFixed(2)}`}</small></span>
+                  <span><strong>{hidden ? "••••" : pretty(allBalances[tokenKey(t)], t.decimals)}</strong>
+                    <small>{hidden ? "••••" : allPrices[tokenKey(t)] === undefined ? "--" : `$${(Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * allPrices[tokenKey(t)]).toFixed(2)}`}</small></span>
                 </a>
               </li>))}
             </ul>}
       </div>}
 
-      {sheet === "send" && <SendSheet balances={chain ? Object.fromEntries(Object.entries(balances).filter(([k]) => k.startsWith(`${chain}:`))) : balances} onClose={close} onSent={() => void refresh()} />}
+      {sheet === "send" && <SendSheet balances={chain ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances} extraTokens={extraTokens} onClose={close} onSent={refreshAll} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
     </section>
   );

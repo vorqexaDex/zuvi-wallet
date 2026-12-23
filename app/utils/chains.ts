@@ -8,6 +8,7 @@ export interface Token {
   symbol: string;
   address: Address;
   decimals: number;
+  logo?: string; // only for tokens found beyond the built-in list
 }
 
 // Order matters: the first chain is the default.

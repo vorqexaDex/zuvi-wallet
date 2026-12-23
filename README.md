@@ -62,7 +62,7 @@ Without a Privy app ID the app still loads and shows a disabled "Create wallet" 
 | --- | --- |
 | `VITE_PRIVY_APP_ID` | Privy app ID. Turns on login. |
 | `VITE_PRIVY_LOGIN_METHODS` | Comma list. Each must also be enabled in the Privy dashboard. |
-| `VITE_SOLANA_RPC` | Solana RPC endpoint. The public default is heavily limited. |
+| `SOLANA_RPC_URL` | SECRET, server only (`.env.local` or host settings). Full Solana RPC address with key. The browser calls `/api/solana-rpc` (`server/solana-rpc.ts`). Never put it in `public/`. |
 | `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi-wallet`) |
 | `VITE_LIFI_FEE_RATE` | `0.005` is 0.5%. Values outside 0 to 0.05 fall back to 0.005. `0` disables the fee. |
 

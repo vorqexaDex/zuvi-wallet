@@ -17,11 +17,13 @@ const defaults: RuntimeConfig = {
   VITE_PRIVY_LOGIN_METHODS: "google,twitter,email",
   VITE_LIFI_INTEGRATOR: "zuvi-wallet",
   VITE_LIFI_FEE_RATE: "0.005",
-  VITE_SOLANA_RPC: "https://api.mainnet-beta.solana.com"
+  VITE_SOLANA_RPC: "/api/solana-rpc"
 };
 
 export function getRuntimeConfig(): RuntimeConfig {
-  return { ...defaults, ...window.__RUNTIME_CONFIG__ };
+  const config = { ...defaults, ...window.__RUNTIME_CONFIG__ };
+  // Solana libraries need a full address, not a path.
+  return { ...config, VITE_SOLANA_RPC: new URL(config.VITE_SOLANA_RPC, window.location.origin).toString() };
 }
 
 export function getPlatformFeeRate(): number {

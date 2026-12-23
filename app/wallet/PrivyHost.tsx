@@ -126,7 +126,7 @@ function PrivyHost({ dark, onWallet }: { dark: boolean; onWallet(wallet: Wallet)
         // Privy's confirmation window reads from this to show what is being signed.
         solana: { rpcs: { "solana:mainnet": {
           rpc: createSolanaRpc(config.VITE_SOLANA_RPC),
-          rpcSubscriptions: createSolanaRpcSubscriptions(config.VITE_SOLANA_RPC.replace(/^http/, "ws"))
+          rpcSubscriptions: createSolanaRpcSubscriptions("wss://api.mainnet-beta.solana.com")
         } } },
         defaultChain: CHAINS[0],
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } }

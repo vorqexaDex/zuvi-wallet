@@ -81,7 +81,7 @@ Copy `.env.example` to start.
 
 ## 7. File map
 ```
-index.html                  Page shell; loads config.js before the app
+index.html                  Page shell and loading spinner; loads config.js before the app
 public/config.js            Public settings
 public/brand/               Logo, wordmark, favicon (owner's files, do not redraw)
 app/main.tsx                Entry; imports index.css then responsive.css

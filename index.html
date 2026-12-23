@@ -6,10 +6,46 @@
     <meta name="theme-color" content="#800000" />
     <meta name="description" content="Zuvi: a crypto wallet to send, receive, swap, and buy or sell with local payments." />
     <link rel="icon" type="image/svg+xml" href="/brand/zuvi-favicon.svg" />
+    <link rel="preconnect" href="https://auth.privy.io" />
     <title>Zuvi Wallet</title>
+    <!-- Loaded without blocking, so a slow font never delays the first screen. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; background: #fff; color: #555; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+      #splash.dark { background: #000; color: #bbb; }
+      #splash .spinner { width: 36px; height: 36px; border: 3px solid rgba(128, 0, 0, .25); border-top-color: #800000; border-radius: 50%; animation: splash-spin .8s linear infinite; }
+      #splash button { padding: 12px 32px; border: 0; border-radius: 999px; background: #800000; color: #fff; font: 700 14px system-ui, sans-serif; }
+      #splash [hidden] { display: none; }
+      @keyframes splash-spin { to { transform: rotate(360deg); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Covers the app until the wallet is ready. Works even if the app's scripts fail to load. -->
+    <div id="splash" role="status">
+      <img src="/brand/zuvi-favicon.svg" alt="Zuvi" width="56" height="56" />
+      <div class="spinner"></div>
+      <div id="splash-slow" hidden>
+        <p>This is taking too long. Check your internet and try again.</p>
+        <button type="button" onclick="location.reload()">Retry</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var splash = document.getElementById("splash");
+        var theme;
+        try { theme = localStorage.getItem("zuvi-theme"); } catch (e) {}
+        if (theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) splash.className = "dark";
+        // Coming back from Google or X, Privy shows its own progress window.
+        if (location.search.indexOf("privy_oauth") !== -1) return splash.remove();
+        setTimeout(function () {
+          if (!splash.isConnected) return;
+          document.getElementById("splash-slow").hidden = false;
+          addEventListener("online", function () { if (splash.isConnected) location.reload(); });
+        }, 20000);
+      })();
+    </script>
     <script src="/config.js"></script>
     <script type="module" src="/app/main.tsx"></script>
   </body>

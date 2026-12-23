@@ -7,12 +7,14 @@ import { useWallet } from "../wallet/context";
 import { NATIVE, TOKENS, explorerUrl, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
-export function SendSheet({ balances, onClose, onSent }:
-  { balances: Record<string, bigint>; onClose(): void; onSent(): void }) {
+export function SendSheet({ balances, extraTokens, onClose, onSent }:
+  { balances: Record<string, bigint>; extraTokens: Token[]; onClose(): void; onSent(): void }) {
   const wallet = useWallet();
   const [picked, setPicked] = useState<Token>();
-  const token = picked ?? TOKENS.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1];
-  const owned = TOKENS.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n || (picked && tokenKey(t) === tokenKey(picked)));
+  const known = [...TOKENS, ...extraTokens];
+  const token = picked ?? known.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1];
+  const owned = known.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n || (picked && tokenKey(t) === tokenKey(picked)));
+  if (picked && !owned.some((t) => tokenKey(t) === tokenKey(picked))) owned.push(picked);
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; hash?: string; error?: boolean }>();
@@ -22,9 +24,13 @@ export function SendSheet({ balances, onClose, onSent }:
   const gas = balances[`${token.chainId}:${NATIVE}`];
   const units = toUnits(amount, token.decimals);
   const recipient = to.trim();
+  // Tokens sent to a token's own contract are usually lost for good.
+  const toTokenContract = [token, ...known].some((t) =>
+    t.chainId === token.chainId && t.address !== NATIVE && t.address.toLowerCase() === recipient.toLowerCase());
   const problem =
     recipient && !isAddress(recipient) ? "That is not a valid wallet address." :
     recipient && recipient.toLowerCase() === NATIVE ? "You cannot send to the empty address." :
+    toTokenContract ? "That is a token contract, not a wallet. Use the recipient's wallet address." :
     amount && !units ? "Enter a valid amount." :
     units && balance !== undefined && units > balance ? `Not enough ${token.symbol}.` :
     gas === 0n ? `You need a little ${getChain(token.chainId).nativeCurrency.symbol} on ${getChain(token.chainId).name} for the network fee.` :

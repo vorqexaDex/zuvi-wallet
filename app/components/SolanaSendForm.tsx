@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { formatUnits } from "viem";
+import { GasHelp } from "./GasHelp";
 import { useWallet } from "../wallet/context";
-import { SOLANA_TOKENS } from "../utils/solana";
+import { SOLANA_ID, SOLANA_TOKENS } from "../utils/solana";
 import { SOL_FEE, buildSolanaTransfer, recipientProblem, signatureOf, submitSolanaTransaction } from "../utils/solana-send";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
@@ -66,11 +67,12 @@ export function SolanaSendForm({ index, address, balances, busy, setBusy, onSent
       </label>
       <input id="sol-amount" className="text-input" inputMode="decimal" placeholder="0.0" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
       {problem && <p className="error">{problem}</p>}
+      {sol !== undefined && sol < SOL_FEE && <GasHelp chainId={SOLANA_ID} />}
       <button type="button" className="primary-button" disabled={!canSend} onClick={send}>{busy ? "Sending…" : `Send ${token.symbol}`}</button>
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.signature && <a href={`https://explorer.solana.com/tx/${status.signature}`} target="_blank" rel="noreferrer">View</a>}</p>}
       {token.mint && <p className="note">If the recipient has never held {token.symbol} on Solana, about 0.002 SOL of yours also goes to open their account.</p>}
-      <p className="note">Transfers cannot be reversed. Check the address.</p>
+      <p className="note">Transfers cannot be reversed. Check the address and network.</p>
     </>
   );
 }

@@ -98,11 +98,9 @@ export function WalletPage() {
           <h2>Assets</h2>
           <button type="button" className="icon-button" onClick={refreshAll} aria-label="Refresh balances"><RefreshCw size={15} className={loading || sol.loading ? "spin" : ""} /></button>
         </div>
-        {failed.length > 0 && <p className="error">Could not load {failed.join(", ")}. Tap refresh.</p>}
-        {sol.failed && <p className="error">Could not load Solana. Tap refresh.</p>}
+        {(failed.length > 0 || sol.failed) && <p className="error">Could not load {[...failed, ...(sol.failed ? ["Solana"] : [])].join(", ")}. Tap refresh.</p>}
         {visible.length === 0
           ? <div className="empty-state">{loading || sol.loading ? "Loading balances…"
-              : onSolana ? "No funds on this network. Tap Receive to get your Solana address."
               : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>

@@ -1,22 +1,52 @@
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
 import { Sheet } from "./Sheet";
 import { GasHelp } from "./GasHelp";
 import { AssetSelect } from "./AssetSelect";
 import { useWallet } from "../wallet/context";
 import { NATIVE, TOKENS, explorerUrl, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
+import { SOLANA_ASSETS, SOLANA_ID } from "../utils/solana";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
-export function SendSheet({ balances, onClose, onSent }:
-  { balances: Record<string, bigint>; onClose(): void; onSent(): void }) {
-  const wallet = useWallet();
+// Loaded when first needed, so Solana signing code does not slow the first screen.
+const SolanaSendForm = lazy(() => import("./SolanaSendForm").then((m) => ({ default: m.SolanaSendForm })));
+
+export function SendSheet({ balances, solanaAddress, solanaBalances, onClose, onSent, onSolanaSent }: {
+  balances: Record<string, bigint>; solanaAddress?: string; solanaBalances?: bigint[];
+  onClose(): void; onSent(): void; onSolanaSent(): void;
+}) {
   const [picked, setPicked] = useState<Token>();
-  const token = picked ?? TOKENS.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1];
-  const owned = TOKENS.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n || (picked && tokenKey(t) === tokenKey(picked)));
+  const [busy, setBusy] = useState(false);
+  const all = [...TOKENS, ...SOLANA_ASSETS];
+  const held = all.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n);
+  const token = picked ?? held[0];
+  const owned = all.filter((t) => held.includes(t) || (token && tokenKey(t) === tokenKey(token)));
+  // Keep the asset fixed while sending, even if its balance drops to zero.
+  const lock = (next: boolean) => { if (next) setPicked(token); setBusy(next); };
+
+  return (
+    <Sheet title="Send" onClose={onClose}>
+      {!token ? <p className="note">No assets to send yet.</p> : <>
+        <label className="field">Asset</label>
+        <AssetSelect tokens={owned} balances={balances} value={token} disabled={busy} onChange={setPicked} />
+        {token.chainId !== SOLANA_ID
+          ? <EvmSendForm token={token} balances={balances} busy={busy} setBusy={lock} onSent={onSent} />
+          : solanaAddress && <Suspense fallback={<p className="note">Loading…</p>}>
+              <SolanaSendForm index={SOLANA_ASSETS.findIndex((t) => t.address === token.address)} address={solanaAddress}
+                balances={solanaBalances} busy={busy} setBusy={lock} onSent={onSolanaSent} />
+            </Suspense>}
+      </>}
+    </Sheet>
+  );
+}
+
+function EvmSendForm({ token, balances, busy, setBusy, onSent }:
+  { token: Token; balances: Record<string, bigint>; busy: boolean; setBusy(busy: boolean): void; onSent(): void }) {
+  const wallet = useWallet();
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; hash?: string; error?: boolean }>();
-  const [busy, setBusy] = useState(false);
+  useEffect(() => { setAmount(""); setStatus(undefined); }, [tokenKey(token)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const balance = balances[tokenKey(token)];
   const gas = balances[`${token.chainId}:${NATIVE}`];
@@ -47,7 +77,6 @@ export function SendSheet({ balances, onClose, onSent }:
   async function send() {
     if (!canSend || !units || !isAddress(recipient)) return;
     setBusy(true);
-    setPicked(token);
     setStatus({ text: "Confirm in the wallet window…" });
     let hash: `0x${string}` | undefined;
     try {
@@ -68,11 +97,7 @@ export function SendSheet({ balances, onClose, onSent }:
   }
 
   return (
-    <Sheet title="Send" onClose={onClose}>
-      <label className="field">Asset</label>
-      {owned.length === 0 && <p className="note">No assets to send yet.</p>}
-      {owned.length > 0 && <AssetSelect tokens={owned} balances={balances} value={token} disabled={busy}
-        onChange={(t) => { setPicked(t); setAmount(""); setStatus(undefined); }} />}
+    <>
       <label className="field" htmlFor="send-to">To address</label>
       <input id="send-to" className="text-input" placeholder="0x…" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
       <label className="field" htmlFor="send-amount">Amount
@@ -87,6 +112,6 @@ export function SendSheet({ balances, onClose, onSent }:
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.hash && <a href={explorerUrl(token.chainId, `tx/${status.hash}`)} target="_blank" rel="noreferrer">View</a>}</p>}
       <p className="note">Transfers cannot be reversed. Check the address and network.</p>
-    </Sheet>
+    </>
   );
 }

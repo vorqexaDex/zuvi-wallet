@@ -7,10 +7,10 @@ import { useWallet } from "../wallet/context";
 import { NATIVE, TOKENS, explorerUrl, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
-export function SendSheet({ balances, extraTokens, onClose, onSent }:
-  { balances: Record<string, bigint>; extraTokens: Token[]; onClose(): void; onSent(): void }) {
+export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
+  { balances: Record<string, bigint>; extraTokens: Token[]; initial?: Token; onClose(): void; onSent(): void }) {
   const wallet = useWallet();
-  const [picked, setPicked] = useState<Token>();
+  const [picked, setPicked] = useState(initial);
   const known = [...TOKENS, ...extraTokens];
   const token = picked ?? known.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1];
   const owned = known.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n || (picked && tokenKey(t) === tokenKey(picked)));

@@ -7,6 +7,7 @@ const fee = getPlatformFeeRate();
 
 export const lifi = createClient({
   integrator: getRuntimeConfig().VITE_LIFI_INTEGRATOR || "zuvi",
+  rpcUrls: { [SOLANA_ID]: [getRuntimeConfig().VITE_SOLANA_RPC] },
   ...(fee > 0 ? { routeOptions: { fee } } : {})
 });
 

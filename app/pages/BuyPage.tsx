@@ -14,7 +14,9 @@ const COUNTRIES = [
 const ASSETS = [
   { id: "celo-usdt", label: "USDT on Celo", symbol: "USDT" },
   { id: "base-usdc", label: "USDC on Base", symbol: "USDC" },
-  { id: "celo-native", label: "CELO (for network fees)", symbol: "CELO" }
+  { id: "celo-native", label: "CELO (for network fees)", symbol: "CELO" },
+  { id: "solana-usdc", label: "USDC on Solana", symbol: "USDC" },
+  { id: "solana-usdt", label: "USDT on Solana", symbol: "USDT" }
 ];
 
 export function BuyPage() {
@@ -30,6 +32,7 @@ export function BuyPage() {
 
   const country = COUNTRIES.find((c) => c.code === code)!;
   const asset = ASSETS.find((a) => a.id === assetId)!;
+  const receiver = assetId.startsWith("solana-") ? wallet.solanaAddress : wallet.address;
   const badAmount = amount !== "" && !toUnits(amount, 6);
   const reset = () => { setError(undefined); setLink(undefined); };
 
@@ -43,7 +46,7 @@ export function BuyPage() {
       const response = await fetch("/api/fonbnk-url", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ flow, country: code, asset: assetId, amount, address: wallet.address })
+        body: JSON.stringify({ flow, country: code, asset: assetId, amount, address: receiver })
       });
       const data = await response.json().catch(() => ({})) as { url?: string; error?: string };
       if (!response.ok || !data.url) throw new Error(data.error ?? "Could not reach the payment service.");
@@ -75,7 +78,7 @@ export function BuyPage() {
       </div>
       {badAmount && <p className="error">Enter a valid amount.</p>}
       {!wallet.address ? <ConnectButton label="Create wallet" /> :
-        <button type="button" className={`primary-button ${flow === "buy" ? "green" : ""}`} disabled={busy || badAmount} onClick={start}>
+        <button type="button" className={`primary-button ${flow === "buy" ? "green" : ""}`} disabled={busy || badAmount || !receiver} onClick={start}>
           {busy ? "Opening…" : `Continue to ${flow} with ${country.method}`}
         </button>}
       {error && <p className="error" role="alert">{error}</p>}

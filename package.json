@@ -15,6 +15,7 @@
   "dependencies": {
     "@lifi/sdk": "^4.17.0",
     "@lifi/sdk-provider-ethereum": "^4.6.0",
+    "@lifi/sdk-provider-solana": "^4.3.13",
     "@privy-io/react-auth": "^3.54.0",
     "@solana-program/memo": "^0.16.0",
     "@solana-program/system": "^0.16.0",

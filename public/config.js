@@ -5,5 +5,5 @@ window.__RUNTIME_CONFIG__ = {
   VITE_PRIVY_LOGIN_METHODS: "google,twitter,email",
   // Register this integrator name at portal.li.fi before charging a fee.
   VITE_LIFI_INTEGRATOR: "zuvi-wallet",
-  VITE_LIFI_FEE_RATE: "0.01"
+  VITE_LIFI_FEE_RATE: "0.005"
 };

@@ -27,7 +27,7 @@ export default function App() {
     <WalletProvider dark={dark}>
       <Routes>
         <Route element={<AppShell dark={dark} toggleTheme={toggle} />}>
-          <Route path="/wallet" element={<WalletPage />} />
+          <Route path="/wallet/:asset?" element={<WalletPage />} />
           <Route path="/swap" element={<Suspense fallback={null}><SwapPage /></Suspense>} />
           <Route path="/buy" element={<Suspense fallback={null}><BuyPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/wallet" replace />} />

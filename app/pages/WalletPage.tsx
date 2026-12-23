@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, Banknote, RefreshCw, Eye, EyeOff } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
 import { ReceiveSheet } from "../components/ReceiveSheet";
+import { AssetDetails } from "../components/AssetDetails";
 import { useEvmExtra } from "../wallet/useEvmExtra";
 import { ConnectButton } from "../components/ConnectPrompt";
-import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
+import { TOKENS, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pretty } from "../utils/amount";
 import { formatUnits, type Address } from "viem";
@@ -44,6 +45,22 @@ export function WalletPage() {
   const unpriced = held.some((t) => allPrices[tokenKey(t)] === undefined);
   const total = held.reduce((sum, t) => sum + Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * (allPrices[tokenKey(t)] ?? 0), 0);
   const known = Boolean(address) && TOKENS.every((t) => balances[tokenKey(t)] !== undefined) && !unpriced && failed.length === 0;
+
+  const { asset } = useParams();
+  const selected = asset ? [...TOKENS, ...extraTokens].find((t) => tokenKey(t) === asset) : undefined;
+
+  if (asset) return (
+    <section className="screen">
+      <div className="wallet-main">
+        {selected && address
+          ? <AssetDetails key={asset} token={selected} amount={allBalances[asset] ?? 0n} price={allPrices[asset]} owner={address}
+              hidden={hidden} live={live} onSend={() => setSheet("send")} onReceive={() => setSheet("receive")} />
+          : <><Link to="/wallet" className="link">Back to wallet</Link><p className="note">Loading asset…</p></>}
+      </div>
+      {sheet === "send" && selected && <SendSheet balances={allBalances} extraTokens={extraTokens} initial={selected} onClose={close} onSent={refreshAll} />}
+      {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
+    </section>
+  );
 
   return (
     <section className="screen">
@@ -84,11 +101,11 @@ export function WalletPage() {
           ? <div className="empty-state">{loading ? "Loading balances…" : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>
-                <a href={explorerUrl(t.chainId, `address/${address}`)} target="_blank" rel="noreferrer" title="View history on explorer">
+                <Link to={`/wallet/${tokenKey(t)}`}>
                   <div className="asset-id"><TokenIcon token={t} /><span><strong>{t.symbol}</strong><small>{getChain(t.chainId).name}</small></span></div>
                   <span><strong>{hidden ? "••••" : pretty(allBalances[tokenKey(t)], t.decimals)}</strong>
                     <small>{hidden ? "••••" : allPrices[tokenKey(t)] === undefined ? "--" : `$${(Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * allPrices[tokenKey(t)]).toFixed(2)}`}</small></span>
-                </a>
+                </Link>
               </li>))}
             </ul>}
       </div>}

@@ -82,3 +82,35 @@ h1{font-size:28px;letter-spacing:-.04em;margin:0 0 20px}
 .wallet-switch{display:flex;gap:4px;padding:4px;margin-top:16px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .wallet-switch button{flex:1;min-width:0;border:0;border-radius:999px;background:none;padding:11px 8px;font-size:13px;font-weight:800;color:var(--muted)}
 .wallet-switch button[aria-pressed="true"]{background:var(--zuvi-maroon);color:#fff}
+
+.asset-pick{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto}
+.asset-pick button{display:flex;flex-shrink:0;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:700;text-align:left}
+.asset-pick button[aria-pressed="true"]{border-color:var(--zuvi-maroon);box-shadow:inset 0 0 0 1px var(--zuvi-maroon)}
+.asset-pick small{display:block;color:var(--muted);font-size:11px}
+
+.asset-row{display:flex;flex-shrink:0;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:none;font-size:14px;text-align:left}
+.asset-row small{display:block;color:var(--muted);font-size:11px}
+.asset-amount{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.asset-current{border:1px solid var(--line);background:var(--raised)}
+.asset-menu{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.asset-options{display:flex;flex-direction:column;max-height:240px;overflow:auto;margin-top:8px}
+.asset-options .asset-row[aria-pressed="true"]{background:var(--raised);box-shadow:inset 0 0 0 1px var(--zuvi-maroon)}
+
+.max-button{margin-left:8px;border:0;border-radius:999px;padding:3px 10px;background:var(--zuvi-maroon);color:#fff;font-size:11px;font-weight:800}
+
+.chain-select{position:relative;display:flex;justify-content:flex-end;margin-bottom:12px}
+.chain-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:700}
+.chain-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:6;display:flex;flex-direction:column;min-width:180px;max-height:260px;overflow:auto;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--raised);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.chain-menu button{flex-shrink:0;border:0;border-radius:10px;background:none;padding:10px 12px;font-size:13px;text-align:left}
+.chain-menu button[aria-pressed="true"]{background:var(--zuvi-maroon);color:#fff}
+
+.token-icon{position:relative;display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--line);font-style:normal;font-size:13px;font-weight:800}
+.token-logo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.chain-badge{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;border:2px solid var(--bg);background:var(--bg)}
+.asset-id{display:flex;align-items:center;gap:10px}
+.token-list .asset-id>span{text-align:left}
+
+.chain-icon{width:18px;height:18px;flex-shrink:0;border-radius:50%}
+.chain-menu button{display:flex;align-items:center;gap:10px}
+
+.eye-button{margin-left:8px;padding:2px;border:0;background:none;color:inherit;vertical-align:middle}

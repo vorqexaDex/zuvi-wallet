@@ -7,6 +7,7 @@ import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
 import { ReceiveSheet } from "../components/ReceiveSheet";
+import { useEvmExtra } from "../wallet/useEvmExtra";
 import { useSolana } from "../wallet/useSolana";
 import { SOLANA_ASSETS, SOLANA_ID, networkName } from "../utils/solana";
 import { ConnectButton } from "../components/ConnectPrompt";
@@ -28,6 +29,7 @@ export function WalletPage() {
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
   const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
   const sol = useSolana();
+  const evm = useEvmExtra(address);
   const [solPrices, setSolPrices] = useState<Record<string, number>>(() => readCache("zuvi-sol-prices") ?? {});
   const onSolana = chain === SOLANA_ID;
   const close = useCallback(() => setSheet(undefined), []);
@@ -46,12 +48,13 @@ export function WalletPage() {
     const price = solPrices[`sol:${t.symbol}`];
     if (price !== undefined) allPrices[tokenKey(t)] = price;
   });
-  sol.extra.forEach(({ token, amount, price }) => {
+  const extra = [...evm.extra, ...sol.extra];
+  extra.forEach(({ token, amount, price }) => {
     allBalances[tokenKey(token)] = amount;
     allPrices[tokenKey(token)] = price;
   });
-  const extraTokens = sol.extra.map((h) => h.token);
-  const refreshAll = () => { void refresh(); void sol.refresh(); };
+  const extraTokens = extra.map((h) => h.token);
+  const refreshAll = () => { void refresh(); void sol.refresh(); void evm.refresh(); };
   const held = [...TOKENS, ...SOLANA_ASSETS, ...extraTokens].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
   const visible = held.filter((t) => !chain || t.chainId === chain);
   const value = (t: (typeof held)[number]) => Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * (allPrices[tokenKey(t)] ?? 0);
@@ -104,6 +107,7 @@ export function WalletPage() {
           <button type="button" className="icon-button" onClick={refreshAll} aria-label="Refresh balances"><RefreshCw size={15} className={loading || sol.loading ? "spin" : ""} /></button>
         </div>
         {(failed.length > 0 || sol.failed) && <p className="error">Could not load {[...failed, ...(sol.failed ? ["Solana"] : [])].join(", ")}. Tap refresh.</p>}
+        {evm.failed.length > 0 && <p className="note">Could not check other tokens on {evm.failed.join(", ")}.</p>}
         {visible.length === 0
           ? <div className="empty-state">{loading || sol.loading ? "Loading balances…"
               : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</div>
@@ -121,7 +125,7 @@ export function WalletPage() {
       {sheet === "send" && <SendSheet
         balances={chain ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances}
         solanaAddress={sol.address} extraTokens={extraTokens} onClose={close}
-        onSent={() => void refresh()} onSolanaSent={() => void sol.refresh()} />}
+        onSent={() => { void refresh(); void evm.refresh(); }} onSolanaSent={() => void sol.refresh()} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} solanaAddress={sol.address} startOnSolana={onSolana} onClose={close} />}
     </section>
   );

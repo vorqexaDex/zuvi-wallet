@@ -120,6 +120,13 @@ export function SwapPage() {
 
   const fee = getPlatformFeeRate();
   const gasUsd = step?.estimate.gasCosts?.reduce((sum, g) => sum + Number(g.amountUSD ?? 0), 0);
+  // Total cost = value paid minus value received, plus costs charged on top.
+  const paidUsd = Number(step?.estimate.fromAmountUSD ?? 0);
+  const receivedUsd = Number(step?.estimate.toAmountUSD ?? 0);
+  const extraUsd = step?.estimate.feeCosts?.filter((f) => !f.included).reduce((sum, f) => sum + Number(f.amountUSD ?? 0), 0) ?? 0;
+  const totalCost = paidUsd > 0 && receivedUsd > 0
+    ? `$${Math.max(0, paidUsd - receivedUsd + (gasUsd ?? 0) + extraUsd).toFixed(2)}`
+    : "--";
 
   return (
     <section className="screen">
@@ -140,8 +147,10 @@ export function SwapPage() {
         <div><dt>Minimum received</dt><dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd></div>
         <div><dt>Network fee (estimate)</dt><dd>${gasUsd?.toFixed(2)}</dd></div>
         <div><dt>Swap and bridge fees</dt><dd>${(step.estimate.feeCosts ?? []).reduce((sum, f) => sum + Number(f.amountUSD ?? 0), 0).toFixed(2)}</dd></div>
+        <div><dt><strong>Total cost (estimate)</strong></dt><dd><strong>{totalCost}</strong></dd></div>
         <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
       </dl>}
+      {step && from.address !== NATIVE && <p className="note">Your wallet may also ask for an approval first, with its own small network fee.</p>}
       {problem && <p className="error">{problem}</p>}
       {(fromSolana ? solBalance !== undefined && solBalance < SOL_RESERVE : gas === 0n) && <GasHelp key={from.chainId} chainId={from.chainId} />}
       {!address ? <ConnectButton label="Create wallet" /> :

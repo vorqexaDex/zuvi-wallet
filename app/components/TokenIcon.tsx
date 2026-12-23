@@ -1,5 +1,5 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
-import { getChains, getTokens } from "@lifi/sdk";
+import { ChainType, getChains, getTokens } from "@lifi/sdk";
 import { lifi } from "../utils/lifi";
 import { CHAINS, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
 import { readCache, writeCache } from "../utils/cache";
@@ -9,7 +9,7 @@ const savedLogos = () => readCache<Record<string, string>>("zuvi-logos") ?? {};
 let cache: Promise<Record<string, string>> | undefined;
 
 function loadLogos() {
-  cache ??= Promise.all([getTokens(lifi, { chains: CHAINS.map((c) => c.id) }), getChains(lifi)])
+  cache ??= Promise.all([getTokens(lifi, { chains: CHAINS.map((c) => c.id) }), getChains(lifi, { chainTypes: [ChainType.EVM, ChainType.SVM] })])
     .then(([{ tokens }, chains]) => {
       const logos: Record<string, string> = {};
       for (const t of TOKENS) {

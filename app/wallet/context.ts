@@ -7,6 +7,13 @@ export interface Wallet {
   authenticated: boolean;
   address?: Address;
   addresses: Address[];
+  solanaAddress?: string;
+  solanaAddresses: string[];
+  selectSolanaAddress(address: string): void;
+  importSolanaKey(privateKey: string): Promise<void>;
+  createSolanaWallet(): Promise<void>;
+  exportSolanaKey(): Promise<void>;
+  signSolanaTransaction(transaction: Uint8Array): Promise<Uint8Array>;
   selectAddress(address: Address): void;
   importKey(privateKey: string): Promise<void>;
   login(): void;
@@ -22,6 +29,7 @@ const unavailable = async (): Promise<never> => { throw new Error("Sign-in is no
 export const unconfiguredWallet: Wallet = {
   configured: false, ready: true, authenticated: false, addresses: [],
   login: () => {}, logout: () => {}, exportKey: () => {}, selectAddress: () => {}, importKey: unavailable,
+  createSolanaWallet: unavailable, solanaAddresses: [], selectSolanaAddress: () => {}, importSolanaKey: unavailable, exportSolanaKey: unavailable, signSolanaTransaction: unavailable,
   sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null
 };
 

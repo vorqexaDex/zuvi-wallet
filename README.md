@@ -24,7 +24,7 @@ price charts, or trading screens.
 ## 3. Rules that must not be broken
 1. Never put a secret in `app/`, `public/`, or any `VITE_` variable. The browser can read all of these.
 2. Never commit `.env` or `.env.local`.
-3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window. The one exception is Import wallet, which passes the key straight to Privy's `importWallet`.
+3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window. The one exception is Import wallet, which passes the key (EVM or Solana) straight to Privy's `importWallet`.
 4. Do not hide or skip Privy's transaction confirmation window.
 5. Money amounts are `bigint` base units. Parse with `toUnits`, show with `pretty` (it rounds down).
    Never do transaction maths with JavaScript floats. Floats are only for the USD display.
@@ -62,6 +62,7 @@ Without a Privy app ID the app still loads and shows a disabled "Create wallet" 
 | --- | --- |
 | `VITE_PRIVY_APP_ID` | Privy app ID. Turns on login. |
 | `VITE_PRIVY_LOGIN_METHODS` | Comma list. Each must also be enabled in the Privy dashboard. |
+| `VITE_SOLANA_RPC` | Solana RPC endpoint. The public default is heavily limited. |
 | `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi`) |
 | `VITE_LIFI_FEE_RATE` | `0.01` is 1%. Values outside 0 to 0.05 fall back to 0.01. `0` disables the fee. |
 
@@ -135,7 +136,9 @@ The blank tab is opened before the request on purpose, or mobile browsers block 
 Assets offered: USDT on Celo, USDC on Base, CELO (for fees).
 
 Networks: Base (default), Celo, Polygon, BNB Chain, Arbitrum, Optimism, Ethereum.
-EVM only. No Tron, Solana or Bitcoin.
+Solana: each account gets a Solana wallet automatically (`PrivyHost`); import and export ask EVM or Solana; receive, see SOL, USDC and USDT, and export the key (`wallet/useSolana.ts`,
+`utils/solana.ts`). It is in the network switcher; its tokens list under Assets only when held. Send SOL, USDC and USDT (`SolanaSendSheet`, `utils/solana-send.ts`): the transfer is rehearsed,
+Privy signs it, then Zuvi submits it. No Solana swap or buy/sell yet. No Tron or Bitcoin.
 
 ## 9. Common changes
 **Add a token:** add it to `TOKENS` in `chains.ts`. Do not reorder the first two entries:

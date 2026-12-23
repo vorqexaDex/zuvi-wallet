@@ -14,7 +14,7 @@ declare global {
 const defaults: RuntimeConfig = {
   VITE_PRIVY_APP_ID: "",
   VITE_PRIVY_LOGIN_METHODS: "google,twitter,email",
-  VITE_LIFI_INTEGRATOR: "zuvi",
+  VITE_LIFI_INTEGRATOR: "zuvi-wallet",
   VITE_LIFI_FEE_RATE: "0.01"
 };
 

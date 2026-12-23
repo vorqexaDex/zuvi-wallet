@@ -5,7 +5,7 @@ import { CHAINS, TOKENS, tokenKey } from "./chains";
 const fee = getPlatformFeeRate();
 
 export const lifi = createClient({
-  integrator: getRuntimeConfig().VITE_LIFI_INTEGRATOR || "zuvi",
+  integrator: getRuntimeConfig().VITE_LIFI_INTEGRATOR || "zuvi-wallet",
   ...(fee > 0 ? { routeOptions: { fee } } : {})
 });
 

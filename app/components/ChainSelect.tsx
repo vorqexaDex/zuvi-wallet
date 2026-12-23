@@ -2,10 +2,11 @@ import { useState } from "react";
 import { ChevronDown, Globe } from "lucide-react";
 import { ChainIcon } from "./TokenIcon";
 import { CHAINS, getChain } from "../utils/chains";
+import { SOLANA_ID } from "../utils/solana";
 
 export function ChainSelect({ value, onChange }: { value: number; onChange(id: number): void }) {
   const [open, setOpen] = useState(false);
-  const options = [{ id: 0, name: "All networks" }, ...CHAINS.map((c) => ({ id: c.id as number, name: getChain(c.id).name }))];
+  const options = [{ id: 0, name: "All networks" }, ...CHAINS.map((c) => ({ id: c.id as number, name: getChain(c.id).name })), { id: SOLANA_ID, name: "Solana" }];
 
   return (
     <div className="chain-select">

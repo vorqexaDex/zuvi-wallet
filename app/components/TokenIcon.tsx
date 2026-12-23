@@ -1,0 +1,45 @@
+import { useEffect, useState, type SyntheticEvent } from "react";
+import { getChains, getTokens } from "@lifi/sdk";
+import { lifi } from "../utils/lifi";
+import { CHAINS, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
+
+let cache: Promise<Record<string, string>> | undefined;
+
+function loadLogos() {
+  cache ??= Promise.all([getTokens(lifi, { chains: CHAINS.map((c) => c.id) }), getChains(lifi)])
+    .then(([{ tokens }, chains]) => {
+      const logos: Record<string, string> = {};
+      for (const t of TOKENS) {
+        const url = tokens[t.chainId]?.find((x) => x.address.toLowerCase() === t.address.toLowerCase())?.logoURI;
+        if (url) logos[tokenKey(t)] = url;
+      }
+      for (const c of chains) if (c.logoURI) logos[`chain:${c.id}`] = c.logoURI;
+      return logos;
+    })
+    .catch(() => { cache = undefined; return {}; });
+  return cache;
+}
+
+const hide = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = "none"; };
+
+export function ChainIcon({ id }: { id: number }) {
+  const [logos, setLogos] = useState<Record<string, string>>({});
+  useEffect(() => { void loadLogos().then(setLogos); }, []);
+  const url = logos[`chain:${id}`];
+  return url ? <img className="chain-icon" src={url} alt="" onError={hide} /> : null;
+}
+
+export function TokenIcon({ token }: { token: Token }) {
+  const [logos, setLogos] = useState<Record<string, string>>({});
+  useEffect(() => { void loadLogos().then(setLogos); }, []);
+  const logo = logos[tokenKey(token)];
+  const chain = logos[`chain:${token.chainId}`];
+
+  return (
+    <i className="token-icon" aria-hidden="true">
+      {token.symbol.slice(0, 1)}
+      {logo && <img key={logo} className="token-logo" src={logo} alt="" onError={hide} />}
+      {chain && <img key={chain} className="chain-badge" src={chain} alt="" title={getChain(token.chainId).name} onError={hide} />}
+    </i>
+  );
+}

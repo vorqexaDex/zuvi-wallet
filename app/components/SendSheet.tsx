@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
 import { Sheet } from "./Sheet";
-import { TokenSelect } from "./TokenSelect";
+import { AssetSelect } from "./AssetSelect";
 import { useWallet } from "../wallet/context";
 import { NATIVE, TOKENS, explorerUrl, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
@@ -9,7 +9,9 @@ import { errorMessage, pretty, toUnits } from "../utils/amount";
 export function SendSheet({ balances, onClose, onSent }:
   { balances: Record<string, bigint>; onClose(): void; onSent(): void }) {
   const wallet = useWallet();
-  const [token, setToken] = useState<Token>(() => TOKENS.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1]);
+  const [picked, setPicked] = useState<Token>();
+  const token = picked ?? TOKENS.find((t) => (balances[tokenKey(t)] ?? 0n) > 0n) ?? TOKENS[1];
+  const owned = TOKENS.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n || (picked && tokenKey(t) === tokenKey(picked)));
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; hash?: string; error?: boolean }>();
@@ -28,9 +30,23 @@ export function SendSheet({ balances, onClose, onSent }:
     undefined;
   const canSend = Boolean(units && isAddress(recipient) && !problem && balance !== undefined && !busy);
 
+  async function setMax() {
+    if (!balance) return;
+    if (token.address !== NATIVE) return setAmount(formatUnits(balance, token.decimals));
+    try {
+      // Keep about five simple transfers' worth of gas back for the fee.
+      const reserve = (await publicClient(token.chainId).getGasPrice()) * 105000n;
+      if (balance <= reserve) return setStatus({ text: "Balance is too small to cover the network fee.", error: true });
+      setAmount(formatUnits(balance - reserve, token.decimals));
+    } catch {
+      setStatus({ text: "Could not check the network fee. Try again.", error: true });
+    }
+  }
+
   async function send() {
     if (!canSend || !units || !isAddress(recipient)) return;
     setBusy(true);
+    setPicked(token);
     setStatus({ text: "Confirm in the wallet window…" });
     let hash: `0x${string}` | undefined;
     try {
@@ -53,12 +69,14 @@ export function SendSheet({ balances, onClose, onSent }:
   return (
     <Sheet title="Send" onClose={onClose}>
       <label className="field">Asset</label>
-      <TokenSelect label="Send" value={token} onChange={(t) => { setToken(t); setAmount(""); setStatus(undefined); }} disabled={busy} />
+      {owned.length === 0 && <p className="note">No assets to send yet.</p>}
+      {owned.length > 0 && <AssetSelect tokens={owned} balances={balances} value={token} disabled={busy}
+        onChange={(t) => { setPicked(t); setAmount(""); setStatus(undefined); }} />}
       <label className="field" htmlFor="send-to">To address</label>
       <input id="send-to" className="text-input" placeholder="0x…" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
       <label className="field" htmlFor="send-amount">Amount
         <span>Balance {balance === undefined ? "--" : pretty(balance, token.decimals)}
-          {token.address !== NATIVE && balance ? <button type="button" className="link" onClick={() => setAmount(formatUnits(balance, token.decimals))}>Max</button> : null}
+          {balance ? <button type="button" className="max-button" disabled={busy} onClick={setMax}>Max</button> : null}
         </span>
       </label>
       <input id="send-amount" className="text-input" inputMode="decimal" placeholder="0.0" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />

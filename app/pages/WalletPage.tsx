@@ -87,7 +87,6 @@ export function WalletPage() {
           <button type="button" disabled={!live || (onSolana && !sol.address)} onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>
           <Link to="/buy"><Banknote />Buy / Sell</Link>
         </div>
-        {onSolana && <p className="note">Swapping and buying on Solana are not available yet.</p>}
         {onSolana && live && !sol.address && <>
           <button type="button" className="primary-button" disabled={sol.creating} onClick={() => void sol.create()}>{sol.creating ? "Setting up Solana…" : "Finish Solana setup"}</button>
           {sol.setupError && <p className="error" role="alert">{sol.setupError}</p>}

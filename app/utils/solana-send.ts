@@ -8,9 +8,9 @@ import { getTransferSolInstruction } from "@solana-program/system";
 import {
   TOKEN_PROGRAM_ADDRESS, findAssociatedTokenPda, getCreateAssociatedTokenIdempotentInstruction, getTransferCheckedInstruction
 } from "@solana-program/token";
-import { SOL_NATIVE, rpc, type SOLANA_TOKENS } from "./solana";
+import { SOL_NATIVE, rpc } from "./solana";
 
-export type SolanaToken = (typeof SOLANA_TOKENS)[number];
+export interface SolanaToken { mint?: string; decimals: number; program?: string }
 
 /** Network fee in lamports for a transaction with one signature and no priority fee. */
 export const SOL_FEE = 5000n;
@@ -40,12 +40,13 @@ export async function buildSolanaTransfer(from: string, to: string, token: Solan
     instructions.push(getTransferSolInstruction({ source: owner, destination: address(to), amount: units }));
   } else {
     const mint = address(token.mint);
-    const [source] = await findAssociatedTokenPda({ owner: owner.address, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
-    const [destination] = await findAssociatedTokenPda({ owner: address(to), mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
+    const tokenProgram = token.program ? address(token.program) : TOKEN_PROGRAM_ADDRESS;
+    const [source] = await findAssociatedTokenPda({ owner: owner.address, mint, tokenProgram });
+    const [destination] = await findAssociatedTokenPda({ owner: address(to), mint, tokenProgram });
     instructions.push(
       // Opens the recipient's token account if they have none. The sender pays for it.
-      getCreateAssociatedTokenIdempotentInstruction({ payer: owner, ata: destination, owner: address(to), mint }),
-      getTransferCheckedInstruction({ source, mint, destination, authority: owner, amount: units, decimals: token.decimals })
+      getCreateAssociatedTokenIdempotentInstruction({ payer: owner, ata: destination, owner: address(to), mint, tokenProgram }),
+      getTransferCheckedInstruction({ source, mint, destination, authority: owner, amount: units, decimals: token.decimals }, { programAddress: tokenProgram })
     );
   }
 

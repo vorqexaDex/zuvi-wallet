@@ -3,6 +3,7 @@ import { useWallet } from "./context";
 import { balancesKey, readCache, writeCache } from "../utils/cache";
 import { SOLANA_TOKENS, getSolanaBalances } from "../utils/solana";
 import { errorMessage } from "../utils/amount";
+import { getVerifiedHoldings, type Holding } from "../utils/solana-discover";
 
 function saved(address?: string): bigint[] | undefined {
   const stored = address ? readCache<string[]>(balancesKey(address)) : undefined;
@@ -18,6 +19,7 @@ export function useSolana() {
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [setupError, setSetupError] = useState<string>();
+  const [extra, setExtra] = useState<Holding[]>([]);
   const request = useRef(0);
 
   const create = useCallback(async () => {
@@ -31,6 +33,10 @@ export function useSolana() {
     const id = ++request.current;
     if (!address) { setBalances(undefined); setFailed(false); setLoading(false); return; }
     setLoading(true); setFailed(false);
+    // Loaded separately, so a problem here never hides SOL, USDC or USDT.
+    getVerifiedHoldings(address)
+      .then((found) => { if (id === request.current) setExtra(found); })
+      .catch(() => { if (id === request.current) setExtra([]); });
     try {
       const next = await getSolanaBalances(address);
       if (id !== request.current) return;
@@ -43,7 +49,7 @@ export function useSolana() {
     setLoading(false);
   }, [address]);
 
-  useEffect(() => { setBalances(saved(address)); void refresh(); }, [address, refresh]);
+  useEffect(() => { setExtra([]); setBalances(saved(address)); void refresh(); }, [address, refresh]);
 
-  return { address, balances, loading, failed, refresh, create, creating, setupError };
+  return { address, balances, extra, loading, failed, refresh, create, creating, setupError };
 }

@@ -2,34 +2,36 @@ import { useEffect, useState } from "react";
 import { formatUnits } from "viem";
 import { GasHelp } from "./GasHelp";
 import { useWallet } from "../wallet/context";
-import { SOLANA_ID, SOLANA_TOKENS } from "../utils/solana";
+import { SOLANA_ID, SOL_NATIVE } from "../utils/solana";
+import { tokenKey, type Token } from "../utils/chains";
 import { SOL_FEE, buildSolanaTransfer, recipientProblem, signatureOf, submitSolanaTransaction } from "../utils/solana-send";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
-export function SolanaSendForm({ index, address, balances, busy, setBusy, onSent }:
-  { index: number; address: string; balances?: bigint[]; busy: boolean; setBusy(busy: boolean): void; onSent(): void }) {
+export function SolanaSendForm({ token, address, balances, busy, setBusy, onSent }:
+  { token: Token; address: string; balances: Record<string, bigint>; busy: boolean; setBusy(busy: boolean): void; onSent(): void }) {
   const wallet = useWallet();
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; signature?: string; error?: boolean }>();
-  useEffect(() => { setAmount(""); setStatus(undefined); }, [index]);
+  useEffect(() => { setAmount(""); setStatus(undefined); }, [tokenKey(token)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const token = SOLANA_TOKENS[index];
-  const balance = balances?.[index];
-  const sol = balances?.[0];
+  const mint = (token.address as string) === SOL_NATIVE ? undefined : token.address as string;
+  const balance = balances[tokenKey(token)];
+  // Missing when the list is filtered to assets you hold, so no SOL means zero.
+  const sol = balances[`${SOLANA_ID}:${SOL_NATIVE}`] ?? 0n;
   const units = toUnits(amount, token.decimals);
   const recipient = to.trim();
   const problem =
     (recipient ? recipientProblem(address, recipient) : undefined) ??
     (amount && !units ? "Enter a valid amount." :
     units && balance !== undefined && units > balance ? `Not enough ${token.symbol}.` :
-    sol !== undefined && (sol < SOL_FEE || (!token.mint && units !== null && units !== undefined && units + SOL_FEE > sol))
+    (sol < SOL_FEE || (!mint && units !== null && units !== undefined && units + SOL_FEE > sol))
       ? "You need a little SOL for the network fee." : undefined);
   const canSend = Boolean(units && recipient && !problem && balance !== undefined && !busy);
 
   function setMax() {
     if (!balance) return;
-    const max = token.mint ? balance : balance > SOL_FEE ? balance - SOL_FEE : 0n;
+    const max = mint ? balance : balance > SOL_FEE ? balance - SOL_FEE : 0n;
     setAmount(formatUnits(max, token.decimals));
   }
 
@@ -39,7 +41,7 @@ export function SolanaSendForm({ index, address, balances, busy, setBusy, onSent
     setStatus({ text: "Checking the transfer…" });
     let signature: string | undefined;
     try {
-      const unsigned = await buildSolanaTransfer(address, recipient, token, units);
+      const unsigned = await buildSolanaTransfer(address, recipient, { mint, decimals: token.decimals, program: token.program }, units);
       setStatus({ text: "Confirm in the wallet window…" });
       const signed = await wallet.signSolanaTransaction(unsigned);
       signature = signatureOf(signed);
@@ -67,11 +69,11 @@ export function SolanaSendForm({ index, address, balances, busy, setBusy, onSent
       </label>
       <input id="sol-amount" className="text-input" inputMode="decimal" placeholder="0.0" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
       {problem && <p className="error">{problem}</p>}
-      {sol !== undefined && sol < SOL_FEE && <GasHelp chainId={SOLANA_ID} />}
+      {sol < SOL_FEE && <GasHelp chainId={SOLANA_ID} />}
       <button type="button" className="primary-button" disabled={!canSend} onClick={send}>{busy ? "Sending…" : `Send ${token.symbol}`}</button>
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.signature && <a href={`https://explorer.solana.com/tx/${status.signature}`} target="_blank" rel="noreferrer">View</a>}</p>}
-      {token.mint && <p className="note">If the recipient has never held {token.symbol} on Solana, about 0.002 SOL of yours also goes to open their account.</p>}
+      {mint && <p className="note">If the recipient has never held {token.symbol} on Solana, about 0.002 SOL of yours also goes to open their account.</p>}
       <p className="note">Transfers cannot be reversed. Check the address and network.</p>
     </>
   );

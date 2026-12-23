@@ -8,6 +8,10 @@ export interface Token {
   symbol: string;
   address: Address;
   decimals: number;
+  /** Set on discovered tokens only. */
+  logo?: string;
+  /** Solana token program, when it is not the classic one. */
+  program?: string;
 }
 
 // Order matters: the first chain is the default.

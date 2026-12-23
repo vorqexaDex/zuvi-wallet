@@ -7,5 +7,5 @@ window.__RUNTIME_CONFIG__ = {
   VITE_LIFI_INTEGRATOR: "zuvi",
   VITE_LIFI_FEE_RATE: "0.01",
   // The public endpoint is heavily limited. Use a private one before launch (no secret keys here).
-  VITE_SOLANA_RPC: "https://api.mainnet-beta.solana.com"
+  VITE_SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=0c85d6f2-553e-4622-8281-86a04966ddc8"
 };

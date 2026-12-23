@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useWallet } from "../wallet/context";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { errorMessage, toUnits } from "../utils/amount";
@@ -20,7 +21,8 @@ export function BuyPage() {
   const wallet = useWallet();
   const [flow, setFlow] = useState<"buy" | "sell">("buy");
   const [code, setCode] = useState("NG");
-  const [assetId, setAssetId] = useState(ASSETS[0].id);
+  const [params] = useSearchParams();
+  const [assetId, setAssetId] = useState(() => (ASSETS.find((a) => a.id === params.get("asset")) ?? ASSETS[0]).id);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();

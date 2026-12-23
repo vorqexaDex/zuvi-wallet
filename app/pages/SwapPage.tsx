@@ -6,6 +6,7 @@ import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { TokenSelect } from "../components/TokenSelect";
 import { ConnectButton } from "../components/ConnectPrompt";
+import { GasHelp } from "../components/GasHelp";
 import { NATIVE, TOKENS, explorerUrl, getChain, tokenKey, type Token } from "../utils/chains";
 import { lifi } from "../utils/lifi";
 import { getPlatformFeeRate } from "../utils/runtime-config";
@@ -118,6 +119,7 @@ export function SwapPage() {
         <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
       </dl>}
       {problem && <p className="error">{problem}</p>}
+      {gas === 0n && <GasHelp key={from.chainId} chainId={from.chainId} />}
       {!address ? <ConnectButton label="Create wallet" /> :
         <button type="button" className="primary-button" disabled={!step || Boolean(problem) || busy} onClick={swap}>
           {busy ? "Swapping…" : quoting ? "Getting best rate…" : "Swap"}

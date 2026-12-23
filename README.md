@@ -91,12 +91,14 @@ app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
-app/wallet/WalletProvider.tsx  Connects Privy to that interface
+app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
+app/wallet/PrivyHost.tsx       Connects Privy to that interface
 app/wallet/useBalances.ts   Reads balances on every chain
 app/utils/chains.ts         Chains, tokens, RPC clients, explorer links
 app/utils/amount.ts         Amount parsing, formatting, error text
 app/utils/lifi.ts           LI.FI client and prices
 app/utils/runtime-config.ts Reads public settings
+app/utils/cache.ts          Saved public data (address, balances, prices, logos) for instant loading
 app/styles/index.css        Phone layout, colours, themes
 app/styles/responsive.css   Tablet, desktop, small and sideways phones
 server/fonbnk.ts            SERVER ONLY: verifies the user and signs the Fonbnk link
@@ -114,6 +116,7 @@ interface and `unconfiguredWallet`) and implement them in `WalletProvider.tsx`.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.
+If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy the address on other networks.
 
 **Swap.** A quote is requested 600ms after input stops and refreshed every 60s. It is tied to a
 `key` of address, tokens and amount, so an old quote cannot be executed for new input. Keep this.

@@ -139,7 +139,7 @@ export function SwapPage() {
         <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
       </dl>}
       {problem && <p className="error">{problem}</p>}
-      {gas === 0n && !fromSolana && <GasHelp key={from.chainId} chainId={from.chainId} />}
+      {(fromSolana ? solBalance !== undefined && solBalance < SOL_RESERVE : gas === 0n) && <GasHelp key={from.chainId} chainId={from.chainId} />}
       {!address ? <ConnectButton label="Create wallet" /> :
         <button type="button" className="primary-button" disabled={!step || Boolean(problem) || busy} onClick={swap}>
           {busy ? "Swapping…" : quoting ? "Getting best rate…" : "Swap"}

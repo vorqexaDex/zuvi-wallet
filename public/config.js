@@ -6,6 +6,6 @@ window.__RUNTIME_CONFIG__ = {
   // Register this integrator name at portal.li.fi before charging a fee.
   VITE_LIFI_INTEGRATOR: "zuvi-wallet",
   VITE_LIFI_FEE_RATE: "0.005",
-  // The public endpoint is heavily limited. Use a private one before launch (no secret keys here).
-  VITE_SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=5f6d003b-89f1-4913-b86e-e38bb5206048"
+  // Goes through our server, which holds the provider key (SOLANA_RPC_URL). Never put a key here.
+  VITE_SOLANA_RPC: window.location.origin + "/api/solana-rpc"
 };

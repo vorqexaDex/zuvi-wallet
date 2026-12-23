@@ -62,7 +62,7 @@ Without a Privy app ID the app still loads and shows a disabled "Create wallet" 
 | --- | --- |
 | `VITE_PRIVY_APP_ID` | Privy app ID. Turns on login. |
 | `VITE_PRIVY_LOGIN_METHODS` | Comma list. Each must also be enabled in the Privy dashboard. |
-| `VITE_SOLANA_RPC` | Solana RPC endpoint. The public default is heavily limited. |
+| `VITE_SOLANA_RPC` | Where the browser sends Solana calls: our `/api/solana-rpc` route. Never put a key here. |
 | `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi-wallet`) |
 | `VITE_LIFI_FEE_RATE` | `0.005` is 0.5%. Values outside 0 to 0.05 fall back to 0.005. `0` disables the fee. |
 
@@ -71,6 +71,7 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 ### Secret: `.env.local`, or the host's settings (server only)
 | Key | Meaning |
 | --- | --- |
+| `SOLANA_RPC_URL` | Full Solana RPC address with the provider key |
 | `FONBNK_ENV` | `sandbox` (default) or `production` |
 | `FONBNK_SOURCE` | From the Fonbnk dashboard |
 | `FONBNK_URL_SECRET` | Fonbnk URL signing secret |
@@ -104,7 +105,9 @@ app/styles/index.css        Phone layout, colours, themes
 app/styles/responsive.css   Tablet, desktop, small and sideways phones
 server/fonbnk.ts            SERVER ONLY: verifies the user and signs the Fonbnk link
 api/fonbnk-url.ts           Vercel function wrapping server/fonbnk.ts
-vite.config.ts              Also serves /api/fonbnk-url during development
+server/solana-rpc.ts        SERVER ONLY: forwards Solana calls so the key stays private
+api/solana-rpc.ts           Vercel function wrapping server/solana-rpc.ts
+vite.config.ts              Also serves both /api routes locally
 vercel.json                 Sends page routes to index.html
 ```
 

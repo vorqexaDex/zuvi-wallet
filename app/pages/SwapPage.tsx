@@ -36,6 +36,10 @@ export function SwapPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; link?: string; error?: boolean }>();
   const [attempt, setAttempt] = useState(0);
+  const [slippage, setSlippage] = useState("0.5");
+  const [custom, setCustom] = useState(false);
+  const slip = Number(slippage);
+  const slipOk = slip >= 0.1 && slip <= 5;
 
   const units = toUnits(amount, from.decimals);
   const fromSolana = from.chainId === SOLANA_ID;
@@ -45,19 +49,19 @@ export function SwapPage() {
   const gas = address && !fromSolana ? balances[`${from.chainId}:${NATIVE}`] : undefined;
   const solBalance = sol.balances?.[0];
   const same = tokenKey(from) === tokenKey(to);
-  const key = `${fromAddress}|${toAddress}|${tokenKey(from)}|${tokenKey(to)}|${units}`;
+  const key = `${fromAddress}|${toAddress}|${tokenKey(from)}|${tokenKey(to)}|${units}|${slip}`;
   const step = quote?.key === key ? quote.step : undefined;
 
   useEffect(() => {
     setQuote(undefined);
-    if (!fromAddress || !toAddress || !units || same) { setQuoting(false); return; }
+    if (!fromAddress || !toAddress || !units || same || !slipOk) { setQuoting(false); return; }
     const controller = new AbortController();
     setQuoting(true);
     const timer = setTimeout(async () => {
       try {
         const result = await getQuote(lifi, {
           fromAddress, toAddress, fromChain: from.chainId, toChain: to.chainId,
-          fromToken: from.address, toToken: to.address, fromAmount: units.toString()
+          fromToken: from.address, toToken: to.address, fromAmount: units.toString(), slippage: slip / 100
         }, { signal: controller.signal });
         if (!controller.signal.aborted) { setQuote({ key, step: result }); setStatus(undefined); }
       } catch (error) {
@@ -78,6 +82,7 @@ export function SwapPage() {
   }, [step, busy]);
 
   const problem =
+    !slipOk ? "Slippage must be between 0.1% and 5%." :
     same ? "Choose two different assets." :
     amount && !units ? "Enter a valid amount." :
     units && balance !== undefined && units > balance ? `Not enough ${from.symbol}.` :
@@ -142,6 +147,17 @@ export function SwapPage() {
         <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} />
         <input className="amount" readOnly placeholder={quoting ? "…" : "0.0"} aria-label="Estimated output" value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""} />
       </div>
+
+      <div className="slippage" role="group" aria-label="Maximum slippage">
+        <span>Slippage</span>
+        {["0.1", "0.5", "1"].map((v) => (
+          <button key={v} type="button" disabled={busy} aria-pressed={!custom && slippage === v} onClick={() => { setCustom(false); setSlippage(v); }}>{v}%</button>
+        ))}
+        <button type="button" disabled={busy} aria-pressed={custom} onClick={() => setCustom(true)}>Custom</button>
+      </div>
+      {custom && <input className="text-input slippage-input" inputMode="decimal" aria-label="Custom slippage percent" placeholder="0.1 to 5" value={slippage} disabled={busy} onChange={(e) => setSlippage(e.target.value.replace(",", "."))} />}
+      {slipOk && slip > 1 && <p className="error">High slippage: you could receive noticeably less.</p>}
+      {slipOk && slip < 0.5 && <p className="note">Low slippage: the swap may fail if the price moves.</p>}
 
       {step && <dl className="details">
         <div><dt>Minimum received</dt><dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd></div>

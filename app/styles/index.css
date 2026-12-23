@@ -114,3 +114,9 @@ h1{font-size:28px;letter-spacing:-.04em;margin:0 0 20px}
 .chain-menu button{display:flex;align-items:center;gap:10px}
 
 .eye-button{margin-left:8px;padding:2px;border:0;background:none;color:inherit;vertical-align:middle}
+
+.slippage{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:12px}
+.slippage span{margin-right:auto;color:var(--muted)}
+.slippage button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 11px;font-size:12px;font-weight:700}
+.slippage button[aria-pressed="true"]{background:var(--zuvi-maroon);border-color:var(--zuvi-maroon);color:#fff}
+.slippage-input{margin-top:8px}

@@ -6,7 +6,7 @@ import { SOLANA_ID, SOLANA_TOKENS, SOL_NATIVE } from "./solana";
 const fee = getPlatformFeeRate();
 
 export const lifi = createClient({
-  integrator: getRuntimeConfig().VITE_LIFI_INTEGRATOR || "zuvi",
+  integrator: getRuntimeConfig().VITE_LIFI_INTEGRATOR || "zuvi-wallet",
   rpcUrls: { [SOLANA_ID]: [getRuntimeConfig().VITE_SOLANA_RPC] },
   ...(fee > 0 ? { routeOptions: { fee } } : {})
 });

@@ -7,5 +7,5 @@ window.__RUNTIME_CONFIG__ = {
   VITE_LIFI_INTEGRATOR: "zuvi-wallet",
   VITE_LIFI_FEE_RATE: "0.005",
   // The public endpoint is heavily limited. Use a private one before launch (no secret keys here).
-  VITE_SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=0c85d6f2-553e-4622-8281-86a04966ddc8"
+  VITE_SOLANA_RPC: "https://mainnet.helius-rpc.com/?api-key=5f6d003b-89f1-4913-b86e-e38bb5206048"
 };

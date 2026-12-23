@@ -110,3 +110,38 @@ h1{font-size:28px;letter-spacing:-.04em;margin:0 0 20px}
 
 .eye-button{margin-left:8px;padding:2px;border:0;background:none;color:inherit;vertical-align:middle}
 .asset-id>span{display:flex;flex-direction:column}
+
+/* Asset card. It sits under .backdrop, so Send and Receive open above it. */
+.card-layer{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);animation:fade .2s ease-out}
+.asset-card{display:flex;flex-direction:column;width:100%;max-width:480px;max-height:94svh;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);outline:0;animation:rise .28s cubic-bezier(.2,.8,.2,1);transition:transform .2s ease,height .2s ease}
+.asset-card.full{height:94svh}
+.card-grip{position:relative;flex-shrink:0;height:48px;touch-action:none;user-select:none;cursor:grab}
+.card-grip:active{cursor:grabbing}
+.card-handle{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:inherit}
+.card-handle span{display:block;width:40px;height:5px;margin:0 auto 22px;border-radius:999px;background:var(--line)}
+.card-close{position:absolute;top:14px;right:16px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--surface)}
+.card-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px max(24px,env(safe-area-inset-bottom))}
+.card-layer.closing{opacity:0;pointer-events:none;transition:opacity .2s ease}
+.card-layer.closing .asset-card{transform:translateY(100%)!important}
+@keyframes rise{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.card-layer,.asset-card{animation:none;transition:none}}
+
+.asset-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.asset-hero .token-icon{width:60px;height:60px;font-size:22px}
+.asset-hero .chain-badge{width:22px;height:22px}
+.asset-name{display:flex;align-items:center;gap:8px;margin:12px 0 14px;font-size:15px;font-weight:800}
+.asset-name span{padding:4px 10px;border-radius:999px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}
+.asset-hero strong{font-size:clamp(28px,9vw,38px);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.asset-hero small{margin-top:6px;color:var(--muted);font-size:15px;font-weight:600}
+.quick-actions{display:flex;justify-content:center;gap:28px;margin:24px 0}
+.quick-actions button,.quick-actions a{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:60px;padding:0;border:0;background:none;color:var(--text);text-decoration:none;font-size:12px;font-weight:700}
+.quick-actions i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--zuvi-maroon);color:#fff}
+.quick-actions svg{width:21px}
+.info-list{margin:0;padding:4px 16px;border-radius:20px;background:var(--surface);font-size:13px}
+.info-list div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+.info-list div+div{border-top:1px solid var(--line)}
+.info-list dt{color:var(--muted)}
+.info-list dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.copy-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:0;border-radius:999px;background:var(--raised);font-size:12px;font-weight:700}
+.history-link{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;padding:15px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px;font-weight:800}

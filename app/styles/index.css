@@ -109,3 +109,4 @@ h1{font-size:28px;letter-spacing:-.04em;margin:0 0 20px}
 .chain-menu button{display:flex;align-items:center;gap:10px}
 
 .eye-button{margin-left:8px;padding:2px;border:0;background:none;color:inherit;vertical-align:middle}
+.asset-id>span{display:flex;flex-direction:column}

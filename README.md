@@ -24,7 +24,7 @@ price charts, or trading screens.
 ## 3. Rules that must not be broken
 1. Never put a secret in `app/`, `public/`, or any `VITE_` variable. The browser can read all of these.
 2. Never commit `.env` or `.env.local`.
-3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window. The one exception is Import wallet, which passes the key straight to Privy's `importWallet`.
+3. Never log, store, or transmit private keys or seed phrases. Key export happens only inside Privy's window. The one exception is Import wallet, which passes the key (EVM or Solana) straight to Privy's `importWallet`.
 4. Do not hide or skip Privy's transaction confirmation window.
 5. Money amounts are `bigint` base units. Parse with `toUnits`, show with `pretty` (it rounds down).
    Never do transaction maths with JavaScript floats. Floats are only for the USD display.
@@ -62,8 +62,9 @@ Without a Privy app ID the app still loads and shows a disabled "Create wallet" 
 | --- | --- |
 | `VITE_PRIVY_APP_ID` | Privy app ID. Turns on login. |
 | `VITE_PRIVY_LOGIN_METHODS` | Comma list. Each must also be enabled in the Privy dashboard. |
-| `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi`) |
-| `VITE_LIFI_FEE_RATE` | `0.01` is 1%. Values outside 0 to 0.05 fall back to 0.01. `0` disables the fee. |
+| `VITE_SOLANA_RPC` | Solana RPC endpoint. The public default is heavily limited. |
+| `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi-wallet`) |
+| `VITE_LIFI_FEE_RATE` | `0.005` is 0.5%. Values outside 0 to 0.05 fall back to 0.005. `0` disables the fee. |
 
 Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too.
 
@@ -91,12 +92,14 @@ app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
-app/wallet/WalletProvider.tsx  Connects Privy to that interface
+app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
+app/wallet/PrivyHost.tsx       Connects Privy to that interface
 app/wallet/useBalances.ts   Reads balances on every chain
 app/utils/chains.ts         Chains, tokens, RPC clients, explorer links
 app/utils/amount.ts         Amount parsing, formatting, error text
 app/utils/lifi.ts           LI.FI client and prices
 app/utils/runtime-config.ts Reads public settings
+app/utils/cache.ts          Saved public data (address, balances, prices, logos) for instant loading
 app/styles/index.css        Phone layout, colours, themes
 app/styles/responsive.css   Tablet, desktop, small and sideways phones
 server/fonbnk.ts            SERVER ONLY: verifies the user and signs the Fonbnk link
@@ -114,6 +117,7 @@ interface and `unconfiguredWallet`) and implement them in `WalletProvider.tsx`.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.
+If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy the address on other networks.
 
 **Swap.** A quote is requested 600ms after input stops and refreshed every 60s. It is tied to a
 `key` of address, tokens and amount, so an old quote cannot be executed for new input. Keep this.
@@ -129,10 +133,12 @@ The blank tab is opened before the request on purpose, or mobile browsers block 
 | Nigeria (NG) | Bank transfer (buying needs BVN) |
 | Ghana, Senegal, Côte d'Ivoire, Benin | Mobile money |
 
-Assets offered: USDT on Celo, USDC on Base, CELO (for fees).
+Assets offered: USDT on Celo, USDC on Base, CELO (for fees), USDC and USDT on Solana.
 
 Networks: Base (default), Celo, Polygon, BNB Chain, Arbitrum, Optimism, Ethereum.
-EVM only. No Tron, Solana or Bitcoin.
+Solana: each account gets a Solana wallet automatically (`PrivyHost`); import and export ask EVM or Solana; receive, see SOL, USDC and USDT, and export the key (`wallet/useSolana.ts`,
+`utils/solana.ts`). It is in the network switcher; its tokens list under Assets only when held. Send SOL, USDC and USDT (`SolanaSendForm` inside `SendSheet`, `utils/solana-send.ts`): the transfer is rehearsed,
+Privy signs it, then Zuvi submits it. Swap and bridge use LI.FI (`utils/solana-wallet.ts` routes signing through Privy). Buy/sell offers USDC and USDT on Solana. Neither is tested with real funds yet. Other EVM tokens follow the same rule (`utils/evm-discover.ts`). Other Solana tokens are listed and can be sent only when LI.FI marks them verified and priced (`utils/solana-discover.ts`). No Tron or Bitcoin.
 
 ## 9. Common changes
 **Add a token:** add it to `TOKENS` in `chains.ts`. Do not reorder the first two entries:

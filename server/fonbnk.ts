@@ -13,7 +13,9 @@ const COUNTRIES: Record<string, { channel: string; currency?: string }> = {
 const ASSETS: Record<string, { network: string; asset: string }> = {
   "celo-usdt": { network: "CELO", asset: "USDT" },
   "base-usdc": { network: "BASE", asset: "USDC" },
-  "celo-native": { network: "CELO", asset: "NATIVE" }
+  "celo-native": { network: "CELO", asset: "NATIVE" },
+  "solana-usdc": { network: "SOLANA", asset: "USDC" },
+  "solana-usdt": { network: "SOLANA", asset: "USDT" }
 };
 
 const json = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -41,7 +43,8 @@ export async function handleFonbnk(request: Request, env: Env): Promise<Response
   const { flow, amount = "", address = "" } = body ?? {};
   if (!country || !asset || (flow !== "buy" && flow !== "sell")) return json(400, { error: "Invalid request." });
   if (amount && !/^\d{1,12}(\.\d{1,6})?$/.test(amount)) return json(400, { error: "Invalid amount." });
-  if (flow === "buy" && !/^0x[0-9a-fA-F]{40}$/.test(address)) return json(400, { error: "Invalid wallet address." });
+  const addressFormat = asset.network === "SOLANA" ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ : /^0x[0-9a-fA-F]{40}$/;
+  if (flow === "buy" && !addressFormat.test(address)) return json(400, { error: "Invalid wallet address." });
 
   const locked = flow === "buy" ? { address, freezeWallet: true } : {};
   const signature = await new SignJWT({ uid: crypto.randomUUID(), ...locked })

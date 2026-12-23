@@ -15,7 +15,12 @@
   "dependencies": {
     "@lifi/sdk": "^4.17.0",
     "@lifi/sdk-provider-ethereum": "^4.6.0",
+    "@lifi/sdk-provider-solana": "^4.3.13",
     "@privy-io/react-auth": "^3.54.0",
+    "@solana-program/memo": "^0.16.0",
+    "@solana-program/system": "^0.16.0",
+    "@solana-program/token": "^0.19.0",
+    "@solana/kit": "^8.7.0",
     "jose": "^6.3.1",
     "lucide-react": "^0.468.0",
     "qrcode.react": "^4.2.0",
@@ -25,11 +30,11 @@
     "viem": "^2.58.15"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.0.1",
-    "@types/node": "^22"
+    "vite": "^6.0.1"
   }
 }

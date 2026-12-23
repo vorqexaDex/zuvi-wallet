@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, Banknote, RefreshCw, Eye, EyeOff } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
 import { useWallet } from "../wallet/context";
@@ -8,6 +8,7 @@ import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
 import { ReceiveSheet } from "../components/ReceiveSheet";
 import { AssetDetails } from "../components/AssetDetails";
+import { AssetCard } from "../components/AssetCard";
 import { useEvmExtra } from "../wallet/useEvmExtra";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { TOKENS, getChain, tokenKey } from "../utils/chains";
@@ -48,19 +49,10 @@ export function WalletPage() {
 
   const { asset } = useParams();
   const selected = asset ? [...TOKENS, ...extraTokens].find((t) => tokenKey(t) === asset) : undefined;
-
-  if (asset) return (
-    <section className="screen">
-      <div className="wallet-main">
-        {selected && address
-          ? <AssetDetails key={asset} token={selected} amount={allBalances[asset] ?? 0n} price={allPrices[asset]} owner={address}
-              hidden={hidden} live={live} onSend={() => setSheet("send")} onReceive={() => setSheet("receive")} />
-          : <><Link to="/wallet" className="link">Back to wallet</Link><p className="note">Loading asset…</p></>}
-      </div>
-      {sheet === "send" && selected && <SendSheet balances={allBalances} extraTokens={extraTokens} initial={selected} onClose={close} onSent={refreshAll} />}
-      {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
-    </section>
-  );
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  // Go back when the card was opened from the wallet, so Back does not reopen it.
+  const closeAsset = () => { setSheet(undefined); if (key === "default") navigate("/wallet", { replace: true }); else navigate(-1); };
 
   return (
     <section className="screen">
@@ -110,7 +102,14 @@ export function WalletPage() {
             </ul>}
       </div>}
 
-      {sheet === "send" && <SendSheet balances={chain ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances} extraTokens={extraTokens} onClose={close} onSent={refreshAll} />}
+      {asset && <AssetCard key={asset} label={selected ? `${selected.symbol} details` : "Asset details"} covered={Boolean(sheet)} onClose={closeAsset}>
+        {selected && address
+          ? <AssetDetails token={selected} amount={allBalances[asset] ?? 0n} price={allPrices[asset]} owner={address}
+              hidden={hidden} live={live} onSend={() => setSheet("send")} onReceive={() => setSheet("receive")} />
+          : <p className="note">Looking for this asset…</p>}
+      </AssetCard>}
+
+      {sheet === "send" && <SendSheet balances={chain && !asset ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances} extraTokens={extraTokens} initial={asset ? selected : undefined} onClose={close} onSent={refreshAll} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
     </section>
   );

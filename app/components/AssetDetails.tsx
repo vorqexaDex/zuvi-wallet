@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, Repeat } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, Check, Copy, Repeat } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatUnits } from "viem";
 import { TokenIcon } from "./TokenIcon";
@@ -15,28 +15,28 @@ export function AssetDetails({ token, amount, price, owner, hidden, live, onSend
 
   return (
     <>
-      <Link to="/wallet" className="link"><ArrowLeft size={14} />Back</Link>
-      <div className="asset-id"><TokenIcon token={token} /><span><strong>{token.symbol}</strong><small>{chain.name}</small></span></div>
-      <div className="balance-card">
-        <span>Your balance</span>
+      <header className="asset-hero">
+        <TokenIcon token={token} />
+        <p className="asset-name">{token.symbol}<span>{chain.name}</span></p>
         <strong>{hidden ? "••••" : `${pretty(amount, token.decimals)} ${token.symbol}`}</strong>
         <small>{hidden ? "••••" : price === undefined ? "--" : usd(Number(formatUnits(amount, token.decimals)) * price)}</small>
+      </header>
+      <div className="quick-actions">
+        <button type="button" disabled={!live || amount === 0n} onClick={onSend}><i><ArrowUpFromLine /></i>Send</button>
+        <button type="button" disabled={!live} onClick={onReceive}><i><ArrowDownToLine /></i>Receive</button>
+        <Link to="/swap"><i><Repeat /></i>Swap</Link>
       </div>
-      <div className="asset-actions">
-        <button type="button" disabled={!live || amount === 0n} onClick={onSend}><ArrowUpFromLine />Send</button>
-        <button type="button" disabled={!live} onClick={onReceive}><ArrowDownToLine />Receive</button>
-        <Link to="/swap"><Repeat />Swap</Link>
-      </div>
-      <dl className="details">
+      <dl className="info-list">
         <div><dt>Price</dt><dd>{price === undefined ? "--" : usd(price)}</dd></div>
         <div><dt>Network</dt><dd>{chain.name}</dd></div>
         {token.address !== NATIVE && <div><dt>Contract</dt><dd>
-          {token.address.slice(0, 6)}…{token.address.slice(-4)}{" "}
-          <button type="button" className="link" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+          <button type="button" className="copy-chip" onClick={copy} aria-label="Copy contract address">
+            {token.address.slice(0, 6)}…{token.address.slice(-4)}{copied ? <Check size={14} /> : <Copy size={14} />}
+          </button>
         </dd></div>}
       </dl>
+      <a className="history-link" href={explorerUrl(token.chainId, `address/${owner}`)} target="_blank" rel="noreferrer">View history on explorer<ArrowUpRight size={15} /></a>
       {token.address !== NATIVE && <p className="note">Never send funds to the contract address.</p>}
-      <p className="note"><a href={explorerUrl(token.chainId, `address/${owner}`)} target="_blank" rel="noreferrer">View history on explorer</a></p>
     </>
   );
 }

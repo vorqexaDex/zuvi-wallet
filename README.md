@@ -90,6 +90,7 @@ app/pages/WalletPage.tsx    Balances, send, receive, export key, sign out
 app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
+app/components/AssetCard.tsx  Draggable card that shows AssetDetails over the wallet
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
 app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
 app/wallet/PrivyHost.tsx       Connects Privy to that interface
@@ -113,6 +114,9 @@ Routes: `/wallet`, `/swap`, `/buy`. Anything else redirects to `/wallet`.
 **Wallet.** Screens use `useWallet()` only. Do not call Privy hooks in pages or components:
 they crash when Privy is not configured. Add new wallet actions to `context.ts` (both the
 interface and `unconfiguredWallet`) and implement them in `WalletProvider.tsx`.
+
+**Asset details.** `/wallet/:asset` shows the wallet with a draggable card on top. Drag its top up to
+expand, down to close. It is non-modal for the same reason as `Sheet`.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.

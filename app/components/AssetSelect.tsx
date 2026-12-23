@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { getChain, tokenKey, type Token } from "../utils/chains";
+import { tokenKey, type Token } from "../utils/chains";
 import { TokenIcon } from "./TokenIcon";
+import { networkName } from "../utils/solana";
 import { pretty } from "../utils/amount";
 
 export function AssetSelect({ tokens, balances, value, onChange, disabled }:
@@ -9,9 +10,9 @@ export function AssetSelect({ tokens, balances, value, onChange, disabled }:
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = tokens.filter((t) => `${t.symbol} ${getChain(t.chainId).name}`.toLowerCase().includes(q));
+  const shown = tokens.filter((t) => `${t.symbol} ${networkName(t.chainId)}`.toLowerCase().includes(q));
   const row = (t: Token) => <>
-    <TokenIcon token={t} /><span><strong>{t.symbol}</strong><small>{getChain(t.chainId).name}</small></span>
+    <TokenIcon token={t} /><span><strong>{t.symbol}</strong><small>{networkName(t.chainId)}</small></span>
     <span className="asset-amount">{pretty(balances[tokenKey(t)] ?? 0n, t.decimals)}</span>
   </>;
 

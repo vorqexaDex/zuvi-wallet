@@ -1,5 +1,7 @@
 import { ChainId } from "@lifi/sdk";
+import type { Address } from "viem";
 import { getRuntimeConfig } from "./runtime-config";
+import { getChain, type Token } from "./chains";
 
 // Solana is not an EVM chain, so it stays out of CHAINS. This is LI.FI's ID for it.
 export const SOLANA_ID: number = ChainId.SOL;
@@ -12,6 +14,13 @@ export const SOLANA_TOKENS = [
   { symbol: "USDC", decimals: 6, mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
   { symbol: "USDT", decimals: 6, mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" }
 ] as const;
+
+// Solana tokens in the same shape as EVM ones, so every list, icon and picker treats them alike.
+// `address` holds the base58 mint here: never pass it to viem.
+export const SOLANA_ASSETS: Token[] = SOLANA_TOKENS.map((t) =>
+  ({ chainId: SOLANA_ID, symbol: t.symbol, address: (t.mint ?? SOL_NATIVE) as Address, decimals: t.decimals }));
+
+export const networkName = (chainId: number) => chainId === SOLANA_ID ? "Solana" : getChain(chainId).name;
 
 export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   const response = await fetch(getRuntimeConfig().VITE_SOLANA_RPC, {

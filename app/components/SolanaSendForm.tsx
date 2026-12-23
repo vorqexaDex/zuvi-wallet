@@ -1,19 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatUnits } from "viem";
-import { Sheet } from "./Sheet";
 import { useWallet } from "../wallet/context";
 import { SOLANA_TOKENS } from "../utils/solana";
 import { SOL_FEE, buildSolanaTransfer, recipientProblem, signatureOf, submitSolanaTransaction } from "../utils/solana-send";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
-export function SolanaSendSheet({ address, balances, onClose, onSent }:
-  { address: string; balances?: bigint[]; onClose(): void; onSent(): void }) {
+export function SolanaSendForm({ index, address, balances, busy, setBusy, onSent }:
+  { index: number; address: string; balances?: bigint[]; busy: boolean; setBusy(busy: boolean): void; onSent(): void }) {
   const wallet = useWallet();
-  const [index, setIndex] = useState(() => Math.max(0, balances?.findIndex((b) => b > 0n) ?? 0));
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; signature?: string; error?: boolean }>();
-  const [busy, setBusy] = useState(false);
+  useEffect(() => { setAmount(""); setStatus(undefined); }, [index]);
 
   const token = SOLANA_TOKENS[index];
   const balance = balances?.[index];
@@ -58,14 +56,9 @@ export function SolanaSendSheet({ address, balances, onClose, onSent }:
   }
 
   return (
-    <Sheet title="Send on Solana" onClose={onClose}>
-      <label className="field" htmlFor="sol-asset">Asset</label>
-      <select id="sol-asset" className="text-input" value={index} disabled={busy}
-        onChange={(e) => { setIndex(Number(e.target.value)); setAmount(""); setStatus(undefined); }}>
-        {SOLANA_TOKENS.map((t, i) => <option key={t.symbol} value={i}>{t.symbol}</option>)}
-      </select>
-      <label className="field" htmlFor="sol-to">To Solana address</label>
-      <input id="sol-to" className="text-input" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
+    <>
+      <label className="field" htmlFor="sol-to">To address</label>
+      <input id="sol-to" className="text-input" placeholder="Solana address" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
       <label className="field" htmlFor="sol-amount">Amount
         <span>Balance {balance === undefined ? "--" : pretty(balance, token.decimals)}
           {balance ? <button type="button" className="max-button" disabled={busy} onClick={setMax}>Max</button> : null}
@@ -78,6 +71,6 @@ export function SolanaSendSheet({ address, balances, onClose, onSent }:
         {status.signature && <a href={`https://explorer.solana.com/tx/${status.signature}`} target="_blank" rel="noreferrer">View</a>}</p>}
       {token.mint && <p className="note">If the recipient has never held {token.symbol} on Solana, about 0.002 SOL of yours also goes to open their account.</p>}
       <p className="note">Transfers cannot be reversed. Check the address.</p>
-    </Sheet>
+    </>
   );
 }

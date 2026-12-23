@@ -137,7 +137,7 @@ Assets offered: USDT on Celo, USDC on Base, CELO (for fees).
 
 Networks: Base (default), Celo, Polygon, BNB Chain, Arbitrum, Optimism, Ethereum.
 Solana: each account gets a Solana wallet automatically (`PrivyHost`); import and export ask EVM or Solana; receive, see SOL, USDC and USDT, and export the key (`wallet/useSolana.ts`,
-`utils/solana.ts`). It is in the network switcher; its tokens list under Assets only when held. Send SOL, USDC and USDT (`SolanaSendSheet`, `utils/solana-send.ts`): the transfer is rehearsed,
+`utils/solana.ts`). It is in the network switcher; its tokens list under Assets only when held. Send SOL, USDC and USDT (`SolanaSendForm` inside `SendSheet`, `utils/solana-send.ts`): the transfer is rehearsed,
 Privy signs it, then Zuvi submits it. No Solana swap or buy/sell yet. No Tron or Bitcoin.
 
 ## 9. Common changes

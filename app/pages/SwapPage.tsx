@@ -139,6 +139,7 @@ export function SwapPage() {
       {step && <dl className="details">
         <div><dt>Minimum received</dt><dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd></div>
         <div><dt>Network fee (estimate)</dt><dd>${gasUsd?.toFixed(2)}</dd></div>
+        <div><dt>Swap and bridge fees</dt><dd>${(step.estimate.feeCosts ?? []).reduce((sum, f) => sum + Number(f.amountUSD ?? 0), 0).toFixed(2)}</dd></div>
         <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
       </dl>}
       {problem && <p className="error">{problem}</p>}
@@ -151,7 +152,7 @@ export function SwapPage() {
         {status.link ? <a href={status.link} target="_blank" rel="noreferrer">View</a> : null}
         {status.error && !busy && !step && units ? <button type="button" className="link" onClick={() => { setStatus(undefined); setAttempt((n) => n + 1); }}>Retry</button> : null}
       </p>}
-      {fee > 0 && <p className="note">Service fee · {(fee * 100).toFixed(2)}%</p>}
+      <p className="note">Service fee · {(fee * 100 + 0.25).toFixed(2)}% ({fee > 0 ? `Zuvi ${(fee * 100).toFixed(2)}% + ` : ""}LI.FI 0.25%)</p>
       <p className="note">Powered by LI.FI · <a href={fromSolana ? `https://explorer.solana.com/address/${sol.address ?? ""}` : explorerUrl(from.chainId, address ? `address/${address}` : "")} target="_blank" rel="noreferrer">Explorer</a></p>
     </section>
   );

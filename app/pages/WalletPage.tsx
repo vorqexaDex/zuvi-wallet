@@ -11,26 +11,29 @@ import { ConnectButton } from "../components/ConnectPrompt";
 import { TOKENS, explorerUrl, getChain, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pretty } from "../utils/amount";
-import { formatUnits } from "viem";
+import { formatUnits, type Address } from "viem";
+import { LAST_ADDRESS, readCache, writeCache } from "../utils/cache";
 
 export function WalletPage() {
   const wallet = useWallet();
-  const { address } = wallet;
+  // While sign-in loads, show the last wallet read-only. `live` means it is really connected.
+  const live = Boolean(wallet.address);
+  const address = wallet.address ?? (wallet.ready ? undefined : readCache<Address>(LAST_ADDRESS));
   const { balances, loading, failed, refresh } = useBalances(address);
-  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [prices, setPrices] = useState<Record<string, number>>(() => readCache("zuvi-prices") ?? {});
   const [sheet, setSheet] = useState<"send" | "receive">();
   const [chain, setChain] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
   const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
   const close = useCallback(() => setSheet(undefined), []);
 
-  useEffect(() => { if (address) getPrices().then(setPrices).catch(() => setPrices({})); }, [address]);
+  useEffect(() => { if (address) getPrices().then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
 
   const held = TOKENS.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n);
   const visible = held.filter((t) => !chain || t.chainId === chain);
   const unpriced = held.some((t) => prices[tokenKey(t)] === undefined);
   const total = held.reduce((sum, t) => sum + Number(formatUnits(balances[tokenKey(t)], t.decimals)) * (prices[tokenKey(t)] ?? 0), 0);
-  const known = Boolean(address) && !loading && !unpriced && failed.length === 0;
+  const known = Boolean(address) && TOKENS.every((t) => balances[tokenKey(t)] !== undefined) && !unpriced && failed.length === 0;
 
   return (
     <section className="screen">
@@ -54,8 +57,8 @@ export function WalletPage() {
           ))}
         </div>}
         <div className="asset-actions">
-          <button type="button" onClick={() => setSheet("send")}><ArrowUpFromLine />Send</button>
-          <button type="button" onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>
+          <button type="button" disabled={!live} onClick={() => setSheet("send")}><ArrowUpFromLine />Send</button>
+          <button type="button" disabled={!live} onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>
           <Link to="/buy"><Banknote />Buy / Sell</Link>
         </div>
       </>}

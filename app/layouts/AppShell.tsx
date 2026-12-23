@@ -26,7 +26,7 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
           </>}
           {wallet.authenticated
             ? <button type="button" className="wallet-button" onClick={wallet.logout}>Disconnect</button>
-            : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>Create wallet</button>}
+            : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>{wallet.ready ? "Create wallet" : "Loading…"}</button>}
         </div>
       </header>
       <main className="page-content" key={wallet.address ?? "guest"}><Outlet />{importing && <ImportSheet onClose={() => setImporting(false)} />}</main>

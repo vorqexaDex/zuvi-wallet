@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
 import { Sheet } from "./Sheet";
+import { GasHelp } from "./GasHelp";
 import { AssetSelect } from "./AssetSelect";
 import { useWallet } from "../wallet/context";
 import { NATIVE, TOKENS, explorerUrl, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
@@ -81,6 +82,7 @@ export function SendSheet({ balances, onClose, onSent }:
       </label>
       <input id="send-amount" className="text-input" inputMode="decimal" placeholder="0.0" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
       {problem && <p className="error">{problem}</p>}
+      {gas === 0n && <GasHelp key={token.chainId} chainId={token.chainId} />}
       <button type="button" className="primary-button" disabled={!canSend} onClick={send}>{busy ? "Sending…" : `Send ${token.symbol}`}</button>
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.hash && <a href={explorerUrl(token.chainId, `tx/${status.hash}`)} target="_blank" rel="noreferrer">View</a>}</p>}

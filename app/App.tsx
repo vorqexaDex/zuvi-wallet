@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./layouts/AppShell";
 import { WalletPage } from "./pages/WalletPage";
-import { SwapPage } from "./pages/SwapPage";
-import { BuyPage } from "./pages/BuyPage";
 import { WalletProvider } from "./wallet/WalletProvider";
+
+const SwapPage = lazy(() => import("./pages/SwapPage").then((m) => ({ default: m.SwapPage })));
+const BuyPage = lazy(() => import("./pages/BuyPage").then((m) => ({ default: m.BuyPage })));
 
 function initialDark() {
   try {
@@ -27,8 +28,8 @@ export default function App() {
       <Routes>
         <Route element={<AppShell dark={dark} toggleTheme={toggle} />}>
           <Route path="/wallet" element={<WalletPage />} />
-          <Route path="/swap" element={<SwapPage />} />
-          <Route path="/buy" element={<BuyPage />} />
+          <Route path="/swap" element={<Suspense fallback={null}><SwapPage /></Suspense>} />
+          <Route path="/buy" element={<Suspense fallback={null}><BuyPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/wallet" replace />} />
         </Route>
       </Routes>

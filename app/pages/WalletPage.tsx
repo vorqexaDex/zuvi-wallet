@@ -46,8 +46,13 @@ export function WalletPage() {
     const price = solPrices[`sol:${t.symbol}`];
     if (price !== undefined) allPrices[tokenKey(t)] = price;
   });
+  sol.extra.forEach(({ token, amount, price }) => {
+    allBalances[tokenKey(token)] = amount;
+    allPrices[tokenKey(token)] = price;
+  });
+  const extraTokens = sol.extra.map((h) => h.token);
   const refreshAll = () => { void refresh(); void sol.refresh(); };
-  const held = [...TOKENS, ...SOLANA_ASSETS].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
+  const held = [...TOKENS, ...SOLANA_ASSETS, ...extraTokens].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
   const visible = held.filter((t) => !chain || t.chainId === chain);
   const value = (t: (typeof held)[number]) => Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * (allPrices[tokenKey(t)] ?? 0);
   const total = held.reduce((sum, t) => sum + value(t), 0);
@@ -115,7 +120,7 @@ export function WalletPage() {
 
       {sheet === "send" && <SendSheet
         balances={chain ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances}
-        solanaAddress={sol.address} solanaBalances={sol.balances} onClose={close}
+        solanaAddress={sol.address} extraTokens={extraTokens} onClose={close}
         onSent={() => void refresh()} onSolanaSent={() => void sol.refresh()} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} solanaAddress={sol.address} startOnSolana={onSolana} onClose={close} />}
     </section>

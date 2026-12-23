@@ -11,13 +11,13 @@ import { errorMessage, pretty, toUnits } from "../utils/amount";
 // Loaded when first needed, so Solana signing code does not slow the first screen.
 const SolanaSendForm = lazy(() => import("./SolanaSendForm").then((m) => ({ default: m.SolanaSendForm })));
 
-export function SendSheet({ balances, solanaAddress, solanaBalances, onClose, onSent, onSolanaSent }: {
-  balances: Record<string, bigint>; solanaAddress?: string; solanaBalances?: bigint[];
+export function SendSheet({ balances, solanaAddress, extraTokens, onClose, onSent, onSolanaSent }: {
+  balances: Record<string, bigint>; solanaAddress?: string; extraTokens: Token[];
   onClose(): void; onSent(): void; onSolanaSent(): void;
 }) {
   const [picked, setPicked] = useState<Token>();
   const [busy, setBusy] = useState(false);
-  const all = [...TOKENS, ...SOLANA_ASSETS];
+  const all = [...TOKENS, ...SOLANA_ASSETS, ...extraTokens];
   const held = all.filter((t) => (balances[tokenKey(t)] ?? 0n) > 0n);
   const token = picked ?? held[0];
   const owned = all.filter((t) => held.includes(t) || (token && tokenKey(t) === tokenKey(token)));
@@ -32,8 +32,8 @@ export function SendSheet({ balances, solanaAddress, solanaBalances, onClose, on
         {token.chainId !== SOLANA_ID
           ? <EvmSendForm token={token} balances={balances} busy={busy} setBusy={lock} onSent={onSent} />
           : solanaAddress && <Suspense fallback={<p className="note">Loading…</p>}>
-              <SolanaSendForm index={SOLANA_ASSETS.findIndex((t) => t.address === token.address)} address={solanaAddress}
-                balances={solanaBalances} busy={busy} setBusy={lock} onSent={onSolanaSent} />
+              <SolanaSendForm token={token} address={solanaAddress}
+                balances={balances} busy={busy} setBusy={lock} onSent={onSolanaSent} />
             </Suspense>}
       </>}
     </Sheet>

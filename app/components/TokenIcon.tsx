@@ -43,7 +43,7 @@ export function ChainIcon({ id }: { id: number }) {
 export function TokenIcon({ token }: { token: Token }) {
   const [logos, setLogos] = useState(savedLogos);
   useEffect(() => { void loadLogos().then(setLogos); }, []);
-  const logo = logos[tokenKey(token)];
+  const logo = token.logo ?? logos[tokenKey(token)];
   const chain = logos[`chain:${token.chainId}`];
 
   return (

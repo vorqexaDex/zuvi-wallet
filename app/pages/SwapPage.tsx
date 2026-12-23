@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatUnits } from "viem";
 import { ArrowDownUp } from "lucide-react";
 import { convertQuoteToRoute, executeRoute, getQuote, type LiFiStep, type RouteExtended } from "@lifi/sdk";
 import { EthereumProvider } from "@lifi/sdk-provider-ethereum";
@@ -124,7 +125,9 @@ export function SwapPage() {
     <section className="screen">
       <h1>Swap</h1>
       <div className="card">
-        <div className="field">From <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}</span></div>
+        <div className="field">From <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}
+          {from.address !== NATIVE && balance ? <button type="button" className="link" disabled={busy} onClick={() => setAmount(formatUnits(balance, from.decimals))}>Max</button> : null}
+        </span></div>
         <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} />
         <input className="amount" inputMode="decimal" placeholder="0.0" aria-label="Amount to swap" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
         <button type="button" className="flip-button" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}><ArrowDownUp size={18} /></button>

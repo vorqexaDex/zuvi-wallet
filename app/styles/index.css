@@ -20,7 +20,13 @@ button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.45}
 a{color:var(--accent-text)}
-:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+:focus-visible{
+  outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-text) 24%,transparent);
+}
+.amount:focus-visible{
+  border-radius:12px;
+}
 .app-frame{max-width:480px;min-height:100svh;margin:0 auto;padding:0 20px 112px}
 .topbar{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .logo{height:30px;width:auto}
@@ -466,4 +472,100 @@ body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}
   position: relative;
   clear: both;
   min-height: 0;
+}
+
+/* Swap network selector reuses the Wallet page dropdown appearance */
+.swap-picker .swap-picker-chain-select {
+  justify-content: flex-start;
+  margin: 12px 0;
+  flex-shrink: 0;
+}
+
+.swap-picker .chain-menu {
+  left: 0;
+  right: auto;
+  z-index: 20;
+}
+
+.swap-picker .chain-menu[hidden] {
+  display: none;
+}
+
+/* Compact side-by-side swap asset and amount fields */
+.swap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.swap-entry {
+  min-width: 0;
+}
+
+.swap-entry .field {
+  margin: 0 0 10px;
+}
+
+.swap-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.swap-entry-row .swap-token-trigger {
+  width: fit-content;
+  max-width: 55%;
+  flex: 0 1 auto;
+  gap: 8px;
+  padding: 8px;
+}
+
+.swap-entry-row .swap-token-trigger .token-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.swap-entry-row .swap-token-current {
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.swap-entry-row .swap-token-current strong,
+.swap-entry-row .swap-token-current small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swap-entry-row .swap-token-chevron {
+  width: 15px;
+}
+
+.swap-entry-row .swap-entry-amount {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 2px;
+  font-size: clamp(19px, 5vw, 27px);
+  text-align: right;
+}
+
+.swap-card .flip-button {
+  margin: 12px auto;
+  z-index: 1;
+}
+
+@media (max-width: 360px) {
+  .swap-entry-row .swap-token-trigger {
+    max-width: 58%;
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .swap-entry-row .swap-token-trigger .token-icon {
+    width: 28px;
+    height: 28px;
+  }
 }

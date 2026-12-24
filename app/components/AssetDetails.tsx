@@ -24,7 +24,7 @@ export function AssetDetails({ token, amount, price, owner, hidden, live, onSend
       <div className="quick-actions">
         <button type="button" disabled={!live || amount === 0n} onClick={onSend}><i><ArrowUpFromLine /></i>Send</button>
         <button type="button" disabled={!live} onClick={onReceive}><i><ArrowDownToLine /></i>Receive</button>
-        <Link to="/swap"><i><Repeat /></i>Swap</Link>
+        <Link to="/swap" state={{ fromToken: token }}><i><Repeat /></i>Swap</Link>
       </div>
       <dl className="info-list">
         <div><dt>Price</dt><dd>{price === undefined ? "--" : usd(price)}</dd></div>

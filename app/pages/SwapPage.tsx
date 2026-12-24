@@ -8,9 +8,8 @@ import { useBalances } from "../wallet/useBalances";
 import { TokenSelect } from "../components/TokenSelect";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { GasHelp } from "../components/GasHelp";
-import { CHAINS, NATIVE, TOKENS, explorerUrl, getChain, tokenKey, type Token } from "../utils/chains";
+import { CHAINS, NATIVE, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
 import { allTokens, lifi } from "../utils/lifi";
-import { getPlatformFeeRate } from "../utils/runtime-config";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
 export function SwapPage() {
@@ -149,8 +148,12 @@ export function SwapPage() {
     } finally { setBusy(false); void refresh(); }
   }
 
-  const fee = getPlatformFeeRate();
-  const gasUsd = step?.estimate.gasCosts?.reduce((sum, g) => sum + Number(g.amountUSD ?? 0), 0);
+  const totalFeesUsd = step
+    ? [
+        ...(step.estimate.gasCosts ?? []),
+        ...(step.estimate.feeCosts ?? [])
+      ].reduce((sum, item) => sum + Number(item.amountUSD ?? 0), 0)
+    : undefined;
 
   return (
     <section className="screen">
@@ -196,11 +199,25 @@ export function SwapPage() {
         </section>
       </div>
 
-      {step && <dl className="details">
-        <div><dt>Minimum received</dt><dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd></div>
-        <div><dt>Network fee (estimate)</dt><dd>${gasUsd?.toFixed(2)}</dd></div>
-        <div><dt>Route</dt><dd>{step.toolDetails.name}</dd></div>
-      </dl>}
+      {step && (
+        <div className="card swap-summary">
+          <h3>Swap details</h3>
+          <dl className="details">
+            <div>
+              <dt>Minimum received</dt>
+              <dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd>
+            </div>
+            <div>
+              <dt>Total fees (estimate)</dt>
+              <dd>{totalFeesUsd === undefined ? "--" : `$${totalFeesUsd.toFixed(2)}`}</dd>
+            </div>
+            <div>
+              <dt>Route</dt>
+              <dd>{step.toolDetails.name}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
       {problem && <p className="error">{problem}</p>}
       {gas === 0n && <GasHelp key={from.chainId} chainId={from.chainId} />}
       {!address ? <ConnectButton label="Create wallet" /> :
@@ -211,8 +228,6 @@ export function SwapPage() {
         {status.link ? <a href={status.link} target="_blank" rel="noreferrer">View</a> : null}
         {status.error && !busy && !step && units ? <button type="button" className="link" onClick={() => { setStatus(undefined); setAttempt((n) => n + 1); }}>Retry</button> : null}
       </p>}
-      {fee > 0 && <p className="note">Service fee · {(fee * 100).toFixed(2)}%</p>}
-      <p className="note">Powered by LI.FI · <a href={explorerUrl(from.chainId, address ? `address/${address}` : "")} target="_blank" rel="noreferrer">Explorer</a></p>
     </section>
   );
 }

@@ -167,3 +167,15 @@ body.dark .switch:checked{background:#1f8a68}
 /* Address pill on the balance card */
 .balance-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .balance-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Remove wallet */
+.wallet-manage{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.remove-link{display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;color:var(--error);font-size:12px;font-weight:800}
+.wallet-manage .link{margin-left:auto}
+.warning{display:flex;gap:12px;margin-top:16px;padding:14px;border:1px solid var(--error);border-radius:16px;font-size:13px;line-height:1.5}
+.warning svg{flex-shrink:0;color:var(--error)}
+.warning p{margin:4px 0 0}
+.confirm{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;line-height:1.5;cursor:pointer}
+.confirm input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0;accent-color:var(--zuvi-maroon)}
+.primary-button.danger{background:#B00020}
+.secondary-button{width:100%;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:800}

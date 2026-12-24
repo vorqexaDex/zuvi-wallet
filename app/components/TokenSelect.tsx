@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, Globe, Search, X } from "lucide-react";
 import { CHAINS, getChain, tokenKey, type Token } from "../utils/chains";
 import { TokenIcon, ChainIcon } from "./TokenIcon";
 
@@ -80,25 +80,44 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
               )}
             </label>
 
-            <div className="swap-picker-networks" aria-label="Filter by network">
+            <div className="chain-select swap-picker-chain-select">
               <button
                 type="button"
-                className={!chain ? "active" : ""}
-                onClick={() => setChain(0)}
+                className="chain-pill"
+                aria-expanded={false}
+                onClick={(e) => {
+                  const menu = e.currentTarget.nextElementSibling;
+                  if (menu) {
+                    menu.toggleAttribute("hidden");
+                    e.currentTarget.setAttribute(
+                      "aria-expanded",
+                      String(!menu.hasAttribute("hidden"))
+                    );
+                  }
+                }}
               >
-                All networks
+                {chain ? <ChainIcon id={chain} /> : <Globe size={18} />}
+                {chain ? getChain(chain).name : "All networks"}
+                <ChevronDown size={14} />
               </button>
-              {CHAINS.map((c) => (
-                <button
-                  type="button"
-                  key={c.id}
-                  className={chain === c.id ? "active" : ""}
-                  onClick={() => setChain(c.id)}
-                >
-                  <ChainIcon id={c.id} />
-                  {c.name}
-                </button>
-              ))}
+              <div className="chain-menu" hidden>
+                {[{ id: 0, name: "All networks" }, ...CHAINS.map((c) => ({ id: c.id, name: getChain(c.id).name }))].map((network) => (
+                  <button
+                    key={network.id}
+                    type="button"
+                    aria-pressed={network.id === chain}
+                    onClick={(e) => {
+                      setChain(network.id);
+                      const menu = e.currentTarget.parentElement;
+                      menu?.setAttribute("hidden", "");
+                      menu?.previousElementSibling?.setAttribute("aria-expanded", "false");
+                    }}
+                  >
+                    {network.id ? <ChainIcon id={network.id} /> : <Globe size={18} />}
+                    {network.name}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="swap-picker-list">

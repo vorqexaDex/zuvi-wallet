@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ArrowDownUp } from "lucide-react";
 import { convertQuoteToRoute, executeRoute, getQuote, type LiFiStep, type RouteExtended } from "@lifi/sdk";
 import { EthereumProvider } from "@lifi/sdk-provider-ethereum";
@@ -13,6 +14,7 @@ import { getPlatformFeeRate } from "../utils/runtime-config";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
 export function SwapPage() {
+  const location = useLocation();
   const wallet = useWallet();
   const { address } = wallet;
   const { balances, refresh } = useBalances(address);
@@ -27,6 +29,17 @@ export function SwapPage() {
   const [supportedTokens, setSupportedTokens] = useState<Token[]>(TOKENS);
   const [tokensLoading, setTokensLoading] = useState(true);
   const [tokensError, setTokensError] = useState(false);
+
+  // Prefill the From asset when navigating from a wallet asset's details.
+  useEffect(() => {
+    const initial = (location.state as { fromToken?: Token } | null)?.fromToken;
+    if (!initial) return;
+
+    setFrom(initial);
+    setAmount("");
+    setQuote(undefined);
+    setStatus(undefined);
+  }, [location.key]);
 
   // Load the complete LI.FI token catalog for every network supported by Zuvi.
   useEffect(() => {
@@ -144,14 +157,43 @@ export function SwapPage() {
       <h1>Swap</h1>
       {tokensLoading && <p className="note">Loading supported swap assets…</p>}
       {tokensError && <p className="note">Some LI.FI assets could not be loaded. Showing the built-in assets instead.</p>}
-      <div className="card">
-        <div className="field">From <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}</span></div>
-        <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />
-        <input className="amount" inputMode="decimal" placeholder="0.0" aria-label="Amount to swap" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
-        <button type="button" className="flip-button" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}><ArrowDownUp size={18} /></button>
-        <div className="field">To (estimate)</div>
-        <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} tokens={supportedTokens} />
-        <input className="amount" readOnly placeholder={quoting ? "…" : "0.0"} aria-label="Estimated output" value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""} />
+      <div className="card swap-card">
+        <section className="swap-entry">
+          <div className="field">
+            From
+            <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}</span>
+          </div>
+          <div className="swap-entry-row">
+            <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />
+            <input
+              className="amount swap-entry-amount"
+              inputMode="decimal"
+              placeholder="0.0"
+              aria-label="Amount to swap"
+              value={amount}
+              disabled={busy}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </div>
+        </section>
+
+        <button type="button" className="flip-button" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}>
+          <ArrowDownUp size={18} />
+        </button>
+
+        <section className="swap-entry">
+          <div className="field">To (estimate)</div>
+          <div className="swap-entry-row">
+            <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} tokens={supportedTokens} />
+            <input
+              className="amount swap-entry-amount"
+              readOnly
+              placeholder={quoting ? "…" : "0.0"}
+              aria-label="Estimated output"
+              value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""}
+            />
+          </div>
+        </section>
       </div>
 
       {step && <dl className="details">

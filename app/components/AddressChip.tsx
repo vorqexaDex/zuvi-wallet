@@ -12,7 +12,7 @@ export function AddressChip({ address }: { address: string }) {
 
   return (
     <button type="button" className="balance-chip" onClick={copy} aria-label="Copy wallet address">
-      {copied ? "Copied" : `${address.slice(0, 6)}…${address.slice(-4)}`}{copied ? <Check size={13} /> : <Copy size={13} />}
+      {copied ? "Copied" : `EVM: ${address.slice(0, 6)}…${address.slice(-4)}`}{copied ? <Check size={13} /> : <Copy size={13} />}
     </button>
   );
 }

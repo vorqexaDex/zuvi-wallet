@@ -179,3 +179,26 @@ body.dark .switch:checked{background:#1f8a68}
 .confirm input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0;accent-color:var(--zuvi-maroon)}
 .primary-button.danger{background:#B00020}
 .secondary-button{width:100%;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:800}
+
+/* Zuvi-styled recipient QR scanner */
+.send-address-row{display:flex;gap:8px;align-items:stretch}
+.send-address-row .text-input{flex:1;min-width:0}
+.scan-button{flex-shrink:0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent-text);font-size:12px;font-weight:800}
+.qr-scanner{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.qr-scanner-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.qr-scanner-heading div{display:flex;flex-direction:column;gap:4px}
+.qr-scanner-heading strong{font-size:14px;font-weight:800;color:var(--text)}
+.qr-scanner-heading span{font-size:11px;color:var(--muted)}
+.qr-scanner-close{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:var(--raised);color:var(--text);font-size:22px;line-height:1}
+.qr-camera-frame{position:relative;overflow:hidden;padding:10px;border-radius:16px;background:#000}
+.qr-scanner-video{display:block;width:100%;height:250px;object-fit:cover;border-radius:10px;background:#000}
+.qr-scan-guide{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.qr-scan-guide:before{content:"";width:min(64%,220px);aspect-ratio:1;border:1px solid rgba(255,255,255,.25);border-radius:12px}
+.qr-scan-guide .corner{position:absolute;width:26px;height:26px;border-color:#fff;border-style:solid}
+.qr-scan-guide .top-left{top:calc(50% - min(32%,110px));left:calc(50% - min(32%,110px));border-width:3px 0 0 3px;border-top-left-radius:8px}
+.qr-scan-guide .top-right{top:calc(50% - min(32%,110px));right:calc(50% - min(32%,110px));border-width:3px 3px 0 0;border-top-right-radius:8px}
+.qr-scan-guide .bottom-left{bottom:calc(50% - min(32%,110px));left:calc(50% - min(32%,110px));border-width:0 0 3px 3px;border-bottom-left-radius:8px}
+.qr-scan-guide .bottom-right{bottom:calc(50% - min(32%,110px));right:calc(50% - min(32%,110px));border-width:0 3px 3px 0;border-bottom-right-radius:8px}
+.qr-scanner-hint{margin:12px 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+.qr-scanner .secondary-button{margin-top:8px}
+body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}

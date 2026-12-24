@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
-import { getTokens } from "@lifi/sdk";
 import { formatUnits, type Address } from "viem";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
@@ -9,7 +8,7 @@ import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { useEvmExtra } from "../wallet/useEvmExtra";
 import { CHAINS, NATIVE, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
-import { lifi } from "../utils/lifi";
+import { allTokens } from "../utils/lifi";
 import { isListed, pinnedTokens, readTokenPrefs, saveTokenPref } from "../utils/token-prefs";
 import { holdingRank, pretty } from "../utils/amount";
 
@@ -20,7 +19,7 @@ const LIMIT = 80;
 
 /** Built-in tokens, then every token LI.FI marks verified and has a price for. */
 async function loadCatalog(): Promise<Entry[]> {
-  const { tokens } = await getTokens(lifi, { chains: CHAINS.map((c) => c.id) });
+  const { tokens } = await allTokens();
   const entries = new Map<string, Entry>(TOKENS.map((token) => [tokenKey(token), { token, name: token.symbol }]));
   for (const chain of CHAINS) {
     for (const t of tokens[chain.id] ?? []) {

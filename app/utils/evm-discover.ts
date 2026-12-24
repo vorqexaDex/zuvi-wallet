@@ -1,7 +1,6 @@
-import { getTokens } from "@lifi/sdk";
 import { erc20Abi, type Address } from "viem";
 import { CHAINS, TOKENS, publicClient, tokenKey, type Token } from "./chains";
-import { lifi } from "./lifi";
+import { allTokens } from "./lifi";
 
 const BATCH = 200;
 
@@ -12,7 +11,7 @@ export interface Holding { token: Token; amount: bigint; price: number }
  * LI.FI marks the token verified and has a price for it.
  */
 export async function getVerifiedEvmHoldings(owner: Address, pinned: Token[] = []): Promise<{ holdings: Holding[]; failed: string[] }> {
-  const { tokens } = await getTokens(lifi, { chains: CHAINS.map((c) => c.id) });
+  const { tokens } = await allTokens();
   const builtIn = new Set(TOKENS.map(tokenKey));
   const wanted = new Set(pinned.map(tokenKey));
   const holdings: Holding[] = [];

@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, Plus, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
+import { AddressChip } from "../components/AddressChip";
 import { ReceiveSheet } from "../components/ReceiveSheet";
 import { AssetDetails } from "../components/AssetDetails";
 import { AssetCard } from "../components/AssetCard";
 import { useEvmExtra } from "../wallet/useEvmExtra";
 import { ConnectButton } from "../components/ConnectPrompt";
-import { TOKENS, getChain, tokenKey } from "../utils/chains";
+import { TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
-import { pretty } from "../utils/amount";
+import { holdingRank, pretty } from "../utils/amount";
 import { formatUnits, type Address } from "viem";
+import { isListed, pinnedTokens, readTokenPrefs } from "../utils/token-prefs";
 import { LAST_ADDRESS, readCache, writeCache } from "../utils/cache";
 
 export function WalletPage() {
@@ -28,21 +30,27 @@ export function WalletPage() {
   const [chain, setChain] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
   const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
-  const evm = useEvmExtra(address);
+  const [prefs] = useState(readTokenPrefs);
+  const pinned = useMemo(() => pinnedTokens(prefs), [prefs]);
+  const evm = useEvmExtra(address, pinned);
   const close = useCallback(() => setSheet(undefined), []);
 
-  useEffect(() => { if (address) getPrices().then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
+  useEffect(() => { if (address) getPrices(pinned).then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
 
   const allBalances = { ...balances };
   const allPrices = { ...prices };
   evm.extra.forEach(({ token, amount, price }) => {
     allBalances[tokenKey(token)] = amount;
-    allPrices[tokenKey(token)] = price;
+    if (!Number.isNaN(price)) allPrices[tokenKey(token)] = price;
   });
-  const extraTokens = evm.extra.map((h) => h.token);
+  // Switched-on tokens stay listed while their balance is still loading.
+  const extraTokens = [...evm.extra.map((h) => h.token), ...pinned.filter((p) => !evm.extra.some((h) => tokenKey(h.token) === tokenKey(p)))];
   const refreshAll = () => { void refresh(); void evm.refresh(); };
   const held = [...TOKENS, ...extraTokens].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
-  const visible = held.filter((t) => !chain || t.chainId === chain);
+  // The switches only choose what is listed. The total still counts everything held.
+  const listed = [...TOKENS, ...extraTokens].filter((t) => isListed(prefs, t, allBalances[tokenKey(t)] ?? 0n));
+  const worth = (t: Token) => holdingRank(allBalances[tokenKey(t)], t.decimals, allPrices[tokenKey(t)]);
+  const visible = listed.filter((t) => !chain || t.chainId === chain).sort((a, b) => worth(b) - worth(a));
   const unpriced = held.some((t) => allPrices[tokenKey(t)] === undefined);
   const total = held.reduce((sum, t) => sum + Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * (allPrices[tokenKey(t)] ?? 0), 0);
   const known = Boolean(address) && TOKENS.every((t) => balances[tokenKey(t)] !== undefined) && !unpriced && failed.length === 0;
@@ -63,7 +71,11 @@ export function WalletPage() {
           <button type="button" className="eye-button" onClick={toggleHidden} aria-label={hidden ? "Show balances" : "Hide balances"}>{hidden ? <EyeOff size={16} /> : <Eye size={16} />}</button>
         </span>
         <strong>{hidden ? "••••" : known ? total.toLocaleString("en-US", { style: "currency", currency: "USD" }) : "--"}</strong>
-        <small>{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "Create your wallet with Google, X or email"}</small>
+        {address
+          ? <div className="balance-meta">
+              <AddressChip key={address} address={address} />
+            </div>
+          : <small>Create your wallet with Google, X or email</small>}
       </div>
 
       {!address && <ConnectButton />}
@@ -85,18 +97,21 @@ export function WalletPage() {
       {address && <div className="wallet-side">
         <div className="section-title">
           <h2>Assets</h2>
-          <button type="button" className="icon-button" onClick={refreshAll} aria-label="Refresh balances"><RefreshCw size={15} className={loading ? "spin" : ""} /></button>
+          <div className="top-actions">
+            <button type="button" className="icon-button" onClick={refreshAll} aria-label="Refresh balances"><RefreshCw size={15} className={loading ? "spin" : ""} /></button>
+            <Link to="/tokens" className="icon-button add-token" aria-label="Manage tokens" title="Manage tokens"><Plus size={18} /></Link>
+          </div>
         </div>
         {failed.length > 0 && <p className="error">Could not load {failed.join(", ")}. Tap refresh.</p>}
         {evm.failed.length > 0 && <p className="note">Could not check other tokens on {evm.failed.join(", ")}.</p>}
         {visible.length === 0
-          ? <div className="empty-state">{loading ? "Loading balances…" : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</div>
+          ? <div className="empty-state">{loading ? "Loading balances…" : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>
                 <Link to={`/wallet/${tokenKey(t)}`}>
                   <div className="asset-id"><TokenIcon token={t} /><span><strong>{t.symbol}</strong><small>{getChain(t.chainId).name}</small></span></div>
-                  <span><strong>{hidden ? "••••" : pretty(allBalances[tokenKey(t)], t.decimals)}</strong>
-                    <small>{hidden ? "••••" : allPrices[tokenKey(t)] === undefined ? "--" : `$${(Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * allPrices[tokenKey(t)]).toFixed(2)}`}</small></span>
+                  <span><strong>{hidden ? "••••" : allBalances[tokenKey(t)] === undefined ? "--" : pretty(allBalances[tokenKey(t)], t.decimals)}</strong>
+                    <small>{hidden ? "••••" : allPrices[tokenKey(t)] === undefined || allBalances[tokenKey(t)] === undefined ? "--" : `$${(Number(formatUnits(allBalances[tokenKey(t)], t.decimals)) * allPrices[tokenKey(t)]).toFixed(2)}`}</small></span>
                 </Link>
               </li>))}
             </ul>}

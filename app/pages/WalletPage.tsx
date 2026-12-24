@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, Plus, Trash2, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, History, Banknote, Plus, Trash2, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
@@ -35,6 +35,8 @@ export function WalletPage() {
   const pinned = useMemo(() => pinnedTokens(prefs), [prefs]);
   const evm = useEvmExtra(address, pinned);
   const close = useCallback(() => setSheet(undefined), []);
+
+
 
   useEffect(() => { if (address) getPrices(pinned).then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
 
@@ -121,6 +123,10 @@ export function WalletPage() {
               </li>))}
             </ul>}
       </div>}
+
+      {address && <Link to="/history" className="history-tab">
+        <History size={16} /> Transactions <span>View all →</span>
+      </Link>}
 
       {asset && <AssetCard key={asset} label={selected ? `${selected.symbol} details` : "Asset details"} covered={Boolean(sheet)} onClose={closeAsset}>
         {selected && address

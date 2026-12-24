@@ -93,6 +93,7 @@ app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/components/AddressChip.tsx  Wallet address with tap to copy
+app/components/RemoveSheet.tsx  Warning and confirmation before removing a wallet
 app/components/AssetCard.tsx  Draggable card that shows AssetDetails over the wallet
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
 app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
@@ -124,6 +125,9 @@ expand, down to close. It is non-modal for the same reason as `Sheet`.
 **Manage tokens.** `/tokens` (the + on Assets) lists the built-in tokens and LI.FI verified tokens.
 Both this list and Assets put the biggest USD holding first.
 A switch only changes what Assets lists. The total balance and Send still include everything held.
+
+**Remove wallet.** Hides a wallet on this device only, and can be restored. Privy does not delete
+embedded wallets, so never word this as permanent deletion. The last wallet cannot be removed.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.

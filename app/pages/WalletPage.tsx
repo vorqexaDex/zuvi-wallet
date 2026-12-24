@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, Plus, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, Plus, Trash2, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChainSelect } from "../components/ChainSelect";
 import { TokenIcon } from "../components/TokenIcon";
@@ -7,6 +7,7 @@ import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { SendSheet } from "../components/SendSheet";
 import { AddressChip } from "../components/AddressChip";
+import { RemoveSheet } from "../components/RemoveSheet";
 import { ReceiveSheet } from "../components/ReceiveSheet";
 import { AssetDetails } from "../components/AssetDetails";
 import { AssetCard } from "../components/AssetCard";
@@ -26,7 +27,7 @@ export function WalletPage() {
   const address = wallet.address ?? (wallet.ready ? undefined : readCache<Address>(LAST_ADDRESS));
   const { balances, loading, failed, refresh } = useBalances(address);
   const [prices, setPrices] = useState<Record<string, number>>(() => readCache("zuvi-prices") ?? {});
-  const [sheet, setSheet] = useState<"send" | "receive">();
+  const [sheet, setSheet] = useState<"send" | "receive" | "remove">();
   const [chain, setChain] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
   const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
@@ -87,6 +88,10 @@ export function WalletPage() {
             </button>
           ))}
         </div>}
+        {(wallet.addresses.length > 1 || wallet.removed.length > 0) && <div className="wallet-manage">
+          {wallet.addresses.length > 1 && <button type="button" className="remove-link" onClick={() => setSheet("remove")}><Trash2 size={14} />Remove wallet</button>}
+          {wallet.removed.length > 0 && <button type="button" className="link" onClick={wallet.restoreWallets}>Restore removed ({wallet.removed.length})</button>}
+        </div>}
         <div className="asset-actions">
           <button type="button" disabled={!live} onClick={() => setSheet("send")}><ArrowUpFromLine />Send</button>
           <button type="button" disabled={!live} onClick={() => setSheet("receive")}><ArrowDownToLine />Receive</button>
@@ -125,6 +130,7 @@ export function WalletPage() {
       </AssetCard>}
 
       {sheet === "send" && <SendSheet balances={chain && !asset ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances} extraTokens={extraTokens} initial={asset ? selected : undefined} onClose={close} onSent={refreshAll} />}
+      {sheet === "remove" && live && address && <RemoveSheet address={address} balance={known && !loading && evm.failed.length === 0 ? total : undefined} onClose={close} />}
       {sheet === "receive" && address && <ReceiveSheet address={address} onClose={close} />}
     </section>
   );

@@ -8,6 +8,10 @@ export interface Wallet {
   address?: Address;
   addresses: Address[];
   selectAddress(address: Address): void;
+  /** Wallets the user removed from view on this device. Privy cannot delete them. */
+  removed: Address[];
+  removeWallet(address: Address): void;
+  restoreWallets(): void;
   importKey(privateKey: string): Promise<void>;
   login(): void;
   logout(): void;
@@ -20,7 +24,7 @@ export interface Wallet {
 const unavailable = async (): Promise<never> => { throw new Error("Sign-in is not configured yet"); };
 
 export const unconfiguredWallet: Wallet = {
-  configured: false, ready: true, authenticated: false, addresses: [],
+  configured: false, ready: true, authenticated: false, addresses: [], removed: [], removeWallet: () => {}, restoreWallets: () => {},
   login: () => {}, logout: () => {}, exportKey: () => {}, selectAddress: () => {}, importKey: unavailable,
   sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null
 };

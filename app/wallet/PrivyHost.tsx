@@ -4,9 +4,11 @@ import {
 } from "@privy-io/react-auth";
 import { createWalletClient, custom, type Address } from "viem";
 import { getRuntimeConfig } from "../utils/runtime-config";
-import { LAST_ADDRESS, clearWalletCache, writeCache } from "../utils/cache";
+import { LAST_ADDRESS, clearWalletCache, readCache, writeCache } from "../utils/cache";
 import { CHAINS, getChain } from "../utils/chains";
 import type { Wallet } from "./context";
+
+const REMOVED = "zuvi-removed-wallets";
 
 function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
   const { ready, authenticated, login, logout, getAccessToken } = usePrivy();
@@ -15,7 +17,12 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
   const { exportWallet } = useExportWallet();
   const { importWallet } = useImportWallet();
   const [selected, setSelected] = useState(() => localStorage.getItem("zuvi-wallet-address"));
-  const owned = wallets.filter((w) => w.walletClientType === "privy");
+  const [removed, setRemoved] = useState(() => readCache<string[]>(REMOVED) ?? []);
+  const all = wallets.filter((w) => w.walletClientType === "privy");
+  const kept = all.filter((w) => !removed.includes(w.address));
+  // Never leave a signed-in user with no wallet at all.
+  const owned = kept.length ? kept : all;
+  const saveRemoved = (next: string[]) => { writeCache(REMOVED, next); setRemoved(next); };
   const embedded = owned.find((w) => w.address === selected) ?? owned[0];
   const address = authenticated ? (embedded?.address as Address | undefined) : undefined;
 
@@ -36,8 +43,12 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
       configured: true, ready: loaded, authenticated, address, getAccessToken,
       addresses: authenticated ? owned.map((w) => w.address as Address) : [],
       selectAddress: (next) => { localStorage.setItem("zuvi-wallet-address", next); setSelected(next); },
+      removed: authenticated ? all.filter((w) => !owned.includes(w)).map((w) => w.address as Address) : [],
+      removeWallet: (gone) => { if (owned.some((w) => w.address !== gone)) saveRemoved([...removed, gone]); },
+      restoreWallets: () => saveRemoved(removed.filter((a) => !all.some((w) => w.address === a))),
       async importKey(privateKey) {
         const imported = await importWallet({ privateKey });
+        saveRemoved(removed.filter((a) => a !== imported.address));
         localStorage.setItem("zuvi-wallet-address", imported.address);
         setSelected(imported.address);
       },
@@ -59,7 +70,7 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
         });
       }
     };
-  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets]);
+  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed]);
 
   useEffect(() => { onWallet(value); }, [value, onWallet]);
   return null;

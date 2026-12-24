@@ -44,6 +44,7 @@ export function SwapPage() {
           const token: Token = {
             chainId: chain.id,
             symbol: item.symbol,
+            ...(item.name ? { name: item.name } : {}),
             address: item.address as Token["address"],
             decimals: item.decimals,
             ...(item.logoURI ? { logo: item.logoURI } : {})

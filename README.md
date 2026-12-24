@@ -87,9 +87,12 @@ app/main.tsx                Entry; imports index.css then responsive.css
 app/App.tsx                 Theme state and routes
 app/layouts/AppShell.tsx    Header and navigation
 app/pages/WalletPage.tsx    Balances, send, receive, export key, sign out
+app/pages/TokensPage.tsx    Manage tokens: search and switch assets on or off
+app/utils/token-prefs.ts    Saved token switches (this device only)
 app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell form
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
+app/components/AddressChip.tsx  Wallet address with tap to copy
 app/components/AssetCard.tsx  Draggable card that shows AssetDetails over the wallet
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
 app/wallet/WalletProvider.tsx  Holds wallet state; loads Privy after the first paint
@@ -109,7 +112,7 @@ vercel.json                 Sends page routes to index.html
 ```
 
 ## 8. How it works
-Routes: `/wallet`, `/swap`, `/buy`. Anything else redirects to `/wallet`.
+Routes: `/wallet`, `/tokens`, `/swap`, `/buy`. Anything else redirects to `/wallet`.
 
 **Wallet.** Screens use `useWallet()` only. Do not call Privy hooks in pages or components:
 they crash when Privy is not configured. Add new wallet actions to `context.ts` (both the
@@ -117,6 +120,10 @@ interface and `unconfiguredWallet`) and implement them in `WalletProvider.tsx`.
 
 **Asset details.** `/wallet/:asset` shows the wallet with a draggable card on top. Drag its top up to
 expand, down to close. It is non-modal for the same reason as `Sheet`.
+
+**Manage tokens.** `/tokens` (the + on Assets) lists the built-in tokens and LI.FI verified tokens.
+Both this list and Assets put the biggest USD holding first.
+A switch only changes what Assets lists. The total balance and Send still include everything held.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.

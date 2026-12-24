@@ -22,3 +22,9 @@ export function errorMessage(error: unknown): string {
   const text = e?.shortMessage ?? e?.message ?? "Something went wrong";
   return text.length > 180 ? `${text.slice(0, 180)}…` : text;
 }
+
+/** For sorting only: biggest USD value first, then holdings without a price, then empty. */
+export function holdingRank(units: bigint | undefined, decimals: number, price: number | undefined): number {
+  if (!units) return -2;
+  return price === undefined ? -1 : Number(formatUnits(units, decimals)) * price;
+}

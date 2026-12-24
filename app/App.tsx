@@ -5,6 +5,7 @@ import { WalletPage } from "./pages/WalletPage";
 import { WalletProvider } from "./wallet/WalletProvider";
 
 const SwapPage = lazy(() => import("./pages/SwapPage").then((m) => ({ default: m.SwapPage })));
+const TokensPage = lazy(() => import("./pages/TokensPage").then((m) => ({ default: m.TokensPage })));
 const BuyPage = lazy(() => import("./pages/BuyPage").then((m) => ({ default: m.BuyPage })));
 
 function initialDark() {
@@ -28,6 +29,7 @@ export default function App() {
       <Routes>
         <Route element={<AppShell dark={dark} toggleTheme={toggle} />}>
           <Route path="/wallet/:asset?" element={<WalletPage />} />
+          <Route path="/tokens" element={<Suspense fallback={null}><TokensPage /></Suspense>} />
           <Route path="/swap" element={<Suspense fallback={null}><SwapPage /></Suspense>} />
           <Route path="/buy" element={<Suspense fallback={null}><BuyPage /></Suspense>} />
           <Route path="*" element={<Navigate to="/wallet" replace />} />

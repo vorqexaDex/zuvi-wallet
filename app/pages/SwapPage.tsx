@@ -7,8 +7,8 @@ import { useBalances } from "../wallet/useBalances";
 import { TokenSelect } from "../components/TokenSelect";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { GasHelp } from "../components/GasHelp";
-import { NATIVE, TOKENS, explorerUrl, getChain, tokenKey, type Token } from "../utils/chains";
-import { lifi } from "../utils/lifi";
+import { CHAINS, NATIVE, TOKENS, explorerUrl, getChain, tokenKey, type Token } from "../utils/chains";
+import { allTokens, lifi } from "../utils/lifi";
 import { getPlatformFeeRate } from "../utils/runtime-config";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
@@ -24,6 +24,44 @@ export function SwapPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; link?: string; error?: boolean }>();
   const [attempt, setAttempt] = useState(0);
+  const [supportedTokens, setSupportedTokens] = useState<Token[]>(TOKENS);
+  const [tokensLoading, setTokensLoading] = useState(true);
+  const [tokensError, setTokensError] = useState(false);
+
+  // Load the complete LI.FI token catalog for every network supported by Zuvi.
+  useEffect(() => {
+    let active = true;
+
+    allTokens().then(({ tokens }) => {
+      const catalog = new Map<string, Token>(
+        TOKENS.map((token) => [tokenKey(token), token])
+      );
+
+      for (const chain of CHAINS) {
+        for (const item of tokens[chain.id] ?? []) {
+          if (!item.address || !item.symbol || !Number.isInteger(item.decimals)) continue;
+
+          const token: Token = {
+            chainId: chain.id,
+            symbol: item.symbol,
+            address: item.address as Token["address"],
+            decimals: item.decimals,
+            ...(item.logoURI ? { logo: item.logoURI } : {})
+          };
+
+          catalog.set(tokenKey(token), token);
+        }
+      }
+
+      if (active) setSupportedTokens([...catalog.values()]);
+    }).catch(() => {
+      if (active) setTokensError(true);
+    }).finally(() => {
+      if (active) setTokensLoading(false);
+    });
+
+    return () => { active = false; };
+  }, []);
 
   const units = toUnits(amount, from.decimals);
   const balance = address ? balances[tokenKey(from)] : undefined;
@@ -103,13 +141,15 @@ export function SwapPage() {
   return (
     <section className="screen">
       <h1>Swap</h1>
+      {tokensLoading && <p className="note">Loading supported swap assets…</p>}
+      {tokensError && <p className="note">Some LI.FI assets could not be loaded. Showing the built-in assets instead.</p>}
       <div className="card">
         <div className="field">From <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}</span></div>
-        <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} />
+        <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />
         <input className="amount" inputMode="decimal" placeholder="0.0" aria-label="Amount to swap" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
         <button type="button" className="flip-button" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}><ArrowDownUp size={18} /></button>
         <div className="field">To (estimate)</div>
-        <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} />
+        <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} tokens={supportedTokens} />
         <input className="amount" readOnly placeholder={quoting ? "…" : "0.0"} aria-label="Estimated output" value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""} />
       </div>
 

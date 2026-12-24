@@ -6,6 +6,7 @@ export const NATIVE: Address = "0x0000000000000000000000000000000000000000";
 export interface Token {
   chainId: number;
   symbol: string;
+  name?: string;
   address: Address;
   decimals: number;
   logo?: string; // only for tokens found beyond the built-in list

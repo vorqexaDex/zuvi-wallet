@@ -129,6 +129,9 @@ A switch only changes what Assets lists. The total balance and Send still includ
 **Remove wallet.** Hides a wallet on this device only, and can be restored. Privy does not delete
 embedded wallets, so never word this as permanent deletion. The last wallet cannot be removed.
 
+**Export.** Only the private key is offered (`seedPhraseDisplayMode: "hidden"`). Do not turn the seed
+phrase back on: other wallets can open a different address from it.
+
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.
 If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy the address on other networks.

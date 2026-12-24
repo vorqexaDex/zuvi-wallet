@@ -54,7 +54,8 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
       },
       login: () => login(),
       logout: () => void logout(),
-      exportKey: () => void exportWallet({ address: need().address }),
+      // Private key only: it opens exactly this wallet. A seed phrase can open a different address elsewhere.
+      exportKey: () => void exportWallet({ address: need().address, uiOptions: { seedPhraseDisplayMode: "hidden" } }),
       async sendTransaction(tx) {
         const { address: from } = need();
         const { hash } = await sendTransaction(tx, { address: from });

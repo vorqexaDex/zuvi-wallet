@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
 import { Sheet } from "./Sheet";
 import { GasHelp } from "./GasHelp";
@@ -19,6 +19,89 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<{ text: string; hash?: string; error?: boolean }>();
   const [busy, setBusy] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanError, setScanError] = useState("");
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Use the browser's native QR detector; no extra package required.
+  useEffect(() => {
+    if (!scanOpen) return;
+
+    let stopped = false;
+    let frame = 0;
+    let stream: MediaStream | undefined;
+
+    async function startScanner() {
+      try {
+        const Detector = (window as Window & {
+          BarcodeDetector?: new (options: { formats: string[] }) => {
+            detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>>;
+          };
+        }).BarcodeDetector;
+
+        if (!Detector) {
+          setScanError("QR scanning is not supported in this browser. Enter the address manually.");
+          return;
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setScanError("Camera access is unavailable. Enter the address manually.");
+          return;
+        }
+
+        const detector = new Detector({ formats: ["qr_code"] });
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: "environment" } }
+        });
+
+        if (stopped) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        const video = videoRef.current;
+        if (!video) return;
+
+        video.srcObject = stream;
+        await video.play();
+
+        const scan = async () => {
+          if (stopped) return;
+          try {
+            const codes = await detector.detect(video);
+            const value = codes[0]?.rawValue;
+            if (value) {
+              const address = value.match(/0x[a-fA-F0-9]{40}/)?.[0];
+              if (address) {
+                setTo(address);
+                setScanOpen(false);
+                setScanError("");
+                return;
+              }
+              setScanError("That QR code does not contain a valid EVM wallet address.");
+            }
+          } catch {
+            // Ignore individual camera frames that cannot be decoded.
+          }
+          if (!stopped) frame = requestAnimationFrame(scan);
+        };
+
+        scan();
+      } catch {
+        setScanError("Could not access the camera. Allow camera permission or enter the address manually.");
+      }
+    }
+
+    startScanner();
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      stream?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
+    };
+  }, [scanOpen]);
 
   const balance = balances[tokenKey(token)];
   const gas = balances[`${token.chainId}:${NATIVE}`];
@@ -80,7 +163,47 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
       {owned.length > 0 && <AssetSelect tokens={owned} balances={balances} value={token} disabled={busy}
         onChange={(t) => { setPicked(t); setAmount(""); setStatus(undefined); }} />}
       <label className="field" htmlFor="send-to">To address</label>
-      <input id="send-to" className="text-input" placeholder="0x…" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
+      <div className="send-address-row">
+        <input id="send-to" className="text-input" placeholder="0x…" autoComplete="off" spellCheck={false} value={to} disabled={busy} onChange={(e) => setTo(e.target.value)} />
+        <button
+          type="button"
+          className="scan-button"
+          disabled={busy}
+          onClick={() => {
+            setScanError("");
+            setScanOpen(true);
+          }}
+        >
+          Scan QR
+        </button>
+      </div>
+      {scanOpen && (
+        <div className="qr-scanner">
+          <div className="qr-scanner-heading">
+            <div>
+              <strong>Scan recipient QR</strong>
+              <span>Position the QR code inside the frame</span>
+            </div>
+            <button type="button" className="qr-scanner-close" aria-label="Close scanner"
+              onClick={() => setScanOpen(false)}>×</button>
+          </div>
+          <div className="qr-camera-frame">
+            <video ref={videoRef} className="qr-scanner-video" playsInline muted />
+            <div className="qr-scan-guide" aria-hidden="true">
+              <i className="corner top-left" />
+              <i className="corner top-right" />
+              <i className="corner bottom-left" />
+              <i className="corner bottom-right" />
+            </div>
+          </div>
+          <p className="qr-scanner-hint">Your camera scans the recipient's wallet address automatically.</p>
+          {scanError && <p className="error">{scanError}</p>}
+          <button type="button" className="secondary-button" onClick={() => setScanOpen(false)}>
+            Close scanner
+          </button>
+        </div>
+      )}
+      {!scanOpen && scanError && <p className="error">{scanError}</p>}
       <label className="field" htmlFor="send-amount">Amount
         <span>Balance {balance === undefined ? "--" : pretty(balance, token.decimals)}
           {balance ? <button type="button" className="max-button" disabled={busy} onClick={setMax}>Max</button> : null}

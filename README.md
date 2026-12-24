@@ -75,8 +75,9 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 | `FONBNK_URL_SECRET` | Fonbnk URL signing secret |
 | `PRIVY_APP_ID` | Same app ID as above |
 | `PRIVY_VERIFICATION_KEY` | Privy public key, on one line with `\n` for line breaks |
+| `ETHERSCAN_API_KEY` | Server-only Etherscan API V2 key for EVM transaction history |
 
-Copy `.env.example` to start.
+Copy `.env.example` to start. Never put `ETHERSCAN_API_KEY` in `public/config.js` or a `VITE_` variable.
 
 ## 7. File map
 ```
@@ -145,6 +146,13 @@ it, checks the input against its allow-lists, and returns a signed Fonbnk link. 
 is locked into buy links. For sells, the user copies Fonbnk's deposit address and uses Send.
 The blank tab is opened before the request on purpose, or mobile browsers block it.
 
+**Transaction history (in progress).** The wallet will show EVM activity for the connected
+address across the supported networks. The server-side history endpoint will verify the
+Privy access token and use Etherscan API V2 to retrieve native transactions and ERC-20
+transfers. The API key must remain server-side. Chain availability and request limits depend
+on the Etherscan plan. Until in-app history is implemented, users can view activity through
+the relevant block explorer.
+
 | Country | Method |
 | --- | --- |
 | Nigeria (NG) | Bank transfer (buying needs BVN) |
@@ -186,7 +194,8 @@ Static-only hosting runs everything except buy/sell.
 - [ ] Private RPC endpoints (public ones are rate limited)
 - [ ] Gas help: users need each chain's native coin (consider Privy gas sponsorship)
 - [ ] Rate limiting on the server endpoint
-- [ ] In-app history (today it links to the block explorer)
+- [ ] In-app EVM transaction history using Etherscan API V2 (today it links to the block explorer)
+- [ ] Verify Etherscan API plan access and rate limits for all seven supported networks
 - [ ] Naira values in the wallet (today USD)
 - [ ] Smaller JavaScript bundle (build warns about large chunks)
 - [ ] Automated tests

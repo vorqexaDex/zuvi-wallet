@@ -569,3 +569,23 @@ body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}
     height: 28px;
   }
 }
+
+
+/* Swap quote summary card */
+.swap-summary {
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.swap-summary h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.swap-summary .details {
+  margin: 0;
+}

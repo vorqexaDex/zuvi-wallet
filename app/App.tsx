@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./layouts/AppShell";
 import { WalletPage } from "./pages/WalletPage";
+const HistoryPage = lazy(() => import("./pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
 import { WalletProvider } from "./wallet/WalletProvider";
 
 const SwapPage = lazy(() => import("./pages/SwapPage").then((m) => ({ default: m.SwapPage })));
@@ -29,6 +30,7 @@ export default function App() {
       <Routes>
         <Route element={<AppShell dark={dark} toggleTheme={toggle} />}>
           <Route path="/wallet/:asset?" element={<WalletPage />} />
+          <Route path="/history" element={<Suspense fallback={null}><HistoryPage /></Suspense>} />
           <Route path="/tokens" element={<Suspense fallback={null}><TokensPage /></Suspense>} />
           <Route path="/swap" element={<Suspense fallback={null}><SwapPage /></Suspense>} />
           <Route path="/buy" element={<Suspense fallback={null}><BuyPage /></Suspense>} />

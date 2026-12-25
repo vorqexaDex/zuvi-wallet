@@ -7,7 +7,7 @@ import { TokenIcon } from "../components/TokenIcon";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { useEvmExtra } from "../wallet/useEvmExtra";
-import { CHAINS, NATIVE, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
+import { CHAINS, NATIVE, NATIVE_ALIASES, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
 import { allTokens } from "../utils/lifi";
 import { isListed, pinnedTokens, readTokenPrefs, saveTokenPref } from "../utils/token-prefs";
 import { holdingRank, pretty } from "../utils/amount";
@@ -24,6 +24,7 @@ async function loadCatalog(): Promise<Entry[]> {
   for (const chain of CHAINS) {
     for (const t of tokens[chain.id] ?? []) {
       const key = `${chain.id}:${t.address.toLowerCase()}`;
+      if (NATIVE_ALIASES.has(key)) continue;
       const known = entries.get(key);
       const price = Number(t.priceUSD) || undefined;
       if (known) entries.set(key, { token: known.token, name: t.name, price });

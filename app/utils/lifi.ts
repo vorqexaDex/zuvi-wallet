@@ -12,8 +12,8 @@ export const lifi = createClient({
 let tokenList: { at: number; request: ReturnType<typeof getTokens> } | undefined;
 
 /** The token list is large, so screens that need it at the same time share one download. */
-export function allTokens() {
-  if (!tokenList || Date.now() - tokenList.at > 30_000) {
+export function allTokens(fresh = false) {
+  if (fresh || !tokenList || Date.now() - tokenList.at > 30_000) {
     const request = getTokens(lifi, { chains: CHAINS.map((c) => c.id) });
     tokenList = { at: Date.now(), request };
     request.catch(() => { tokenList = undefined; });
@@ -22,8 +22,8 @@ export function allTokens() {
 }
 
 /** USD prices for the listed tokens, keyed by tokenKey. */
-export async function getPrices(extra: Token[] = []): Promise<Record<string, number>> {
-  const { tokens } = await allTokens();
+export async function getPrices(extra: Token[] = [], fresh = false): Promise<Record<string, number>> {
+  const { tokens } = await allTokens(fresh);
   const prices: Record<string, number> = {};
   for (const wanted of [...TOKENS, ...extra]) {
     const match = tokens[wanted.chainId]?.find((t) => t.address.toLowerCase() === wanted.address.toLowerCase());

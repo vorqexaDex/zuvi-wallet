@@ -237,7 +237,7 @@ export async function handleHistory(request: Request, env: Env): Promise<Respons
   const errors: string[] = [];
 
   // Fetch chains one at a time to avoid exhausting the free API rate limit.
-  for (const network of NETWORKS) {
+  await Promise.all(NETWORKS.map(async (network) => {
     try {
       let normal: NormalTx[];
       let transfers: TokenTx[];
@@ -252,7 +252,7 @@ export async function handleHistory(request: Request, env: Env): Promise<Respons
 
         const fallbackItems = await fetchTatumHistory(network, owner, TATUM_API_KEY);
         items.push(...fallbackItems);
-        continue;
+        return;
       }
 
       for (const tx of normal) {
@@ -294,7 +294,7 @@ export async function handleHistory(request: Request, env: Env): Promise<Respons
     } catch (error) {
       errors.push(`${network.name}: ${error instanceof Error ? error.message : "Request failed"}`);
     }
-  }
+  }));
 
   items.sort((a, b) => b.timestamp - a.timestamp);
   return json(200, { items, errors });

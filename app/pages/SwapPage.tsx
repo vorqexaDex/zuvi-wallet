@@ -36,6 +36,8 @@ export function SwapPage() {
     if (!initial) return;
 
     setFrom(initial);
+    // "To" defaults to Base ETH, so pick Base USDC when swapping from Base ETH.
+    setTo(tokenKey(initial) === tokenKey(TOKENS[0]) ? TOKENS[1] : TOKENS[0]);
     setAmount("");
     setQuote(undefined);
     setStatus(undefined);

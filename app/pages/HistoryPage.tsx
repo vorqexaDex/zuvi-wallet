@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { formatUnits } from "viem";
 import { ChainSelect } from "../components/ChainSelect";
 import { useWallet } from "../wallet/context";
-import { getChain } from "../utils/chains";
+import { TOKENS, getChain, tokenKey } from "../utils/chains";
+import { getVerifiedKeys } from "../utils/lifi";
 
 type HistoryItem = {
   id: string;
@@ -21,6 +22,7 @@ type HistoryItem = {
   kind: "native" | "token";
   status: "success" | "failed";
   displayAmount?: string;
+  contractAddress?: string;
 };
 
 function formatAmount(item: HistoryItem) {
@@ -53,13 +55,56 @@ export function HistoryPage() {
   const [selected, setSelected] = useState<HistoryItem | null>(null);
   const [hidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
 
+  const [verified, setVerified] = useState<Set<string>>();
+  const [listFailed, setListFailed] = useState(false);
+  const [showUnverified, setShowUnverified] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getVerifiedKeys()
+      .then((keys) => { if (active) setVerified(keys); })
+      .catch(() => { if (active) { setVerified(new Set(TOKENS.map(tokenKey))); setListFailed(true); } });
+    return () => { active = false; };
+  }, []);
+
+  // Anyone can send a token with a copied name, so check the contract, not the symbol.
+  const isUnverified = (item: HistoryItem) => item.kind === "token" &&
+    !verified?.has(`${item.chainId}:${item.contractAddress?.toLowerCase()}`);
+
   const loadHistory = useCallback(async () => {
     if (!live || !address) {
       setItems([]);
+      setWarnings([]);
+      setError("");
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
+    const cacheKey = `zuvi-history:${address.toLowerCase()}`;
+    let cachedItems: HistoryItem[] = [];
+    let cachedWarnings: string[] = [];
+    let hasCache = false;
+
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached) as {
+          items?: HistoryItem[];
+          warnings?: string[];
+        };
+        if (Array.isArray(parsed.items)) {
+          cachedItems = parsed.items;
+          cachedWarnings = Array.isArray(parsed.warnings) ? parsed.warnings : [];
+          hasCache = true;
+        }
+      }
+    } catch {
+      // Ignore unavailable or invalid cached data.
+    }
+
+    setItems(cachedItems);
+    setWarnings(cachedWarnings);
+    setLoading(!hasCache);
     setError("");
 
     try {
@@ -85,12 +130,26 @@ export function HistoryPage() {
         throw new Error(data.error || "Could not load transaction history.");
       }
 
-      setItems(Array.isArray(data.items) ? data.items : []);
-      setWarnings(Array.isArray(data.errors) ? data.errors : []);
+      const freshItems = Array.isArray(data.items) ? data.items : [];
+      const freshWarnings = Array.isArray(data.errors) ? data.errors : [];
+
+      setItems(freshItems);
+      setWarnings(freshWarnings);
+
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({
+          items: freshItems,
+          warnings: freshWarnings
+        }));
+      } catch {
+        // Continue if session storage is unavailable.
+      }
     } catch (err) {
-      setItems([]);
-      setWarnings([]);
-      setError(err instanceof Error ? err.message : "Could not load transaction history.");
+      if (!hasCache) {
+        setItems([]);
+        setWarnings([]);
+        setError(err instanceof Error ? err.message : "Could not load transaction history.");
+      }
     } finally {
       setLoading(false);
     }
@@ -100,7 +159,10 @@ export function HistoryPage() {
     void loadHistory();
   }, [loadHistory]);
 
-  const filtered = items.filter((item) => !chain || item.chainId === chain);
+  const onChain = items.filter((item) => !chain || item.chainId === chain);
+  // If the token list failed, show everything (labelled) rather than hide real tokens.
+  const filtered = onChain.filter((item) => showUnverified || listFailed || !isUnverified(item));
+  const unverifiedCount = onChain.filter(isUnverified).length;
 
   return (
     <section className="screen history-page">
@@ -132,7 +194,7 @@ export function HistoryPage() {
                 </p>
               )}
 
-              {loading && items.length === 0
+              {!verified || (loading && items.length === 0)
                 ? <div className="empty-state">Loading transactions…</div>
                 : filtered.length === 0
                   ? <div className="empty-state">
@@ -154,7 +216,7 @@ export function HistoryPage() {
                             </span>
                             <span className="history-description">
                               <strong>{outgoing ? "Sent" : "Received"} {item.kind === "token" ? item.symbol : getChain(item.chainId).nativeCurrency.symbol}</strong>
-                              <small>{item.network} · {new Date(item.timestamp * 1000).toLocaleString()}</small>
+                              <small>{isUnverified(item) ? "Unverified token · " : ""}{item.network} · {new Date(item.timestamp * 1000).toLocaleString()}</small>
                             </span>
                             <span className="history-amount">
                               <strong>{hidden ? "••••" : `${outgoing ? "−" : "+"}${formatAmount(item)}`}</strong>
@@ -166,6 +228,12 @@ export function HistoryPage() {
                         );
                       })}
                     </div>}
+
+              {verified && !listFailed && unverifiedCount > 0 && (
+                <button type="button" className="link" onClick={() => setShowUnverified((v) => !v)}>
+                  {showUnverified ? "Hide" : "Show"} unverified tokens ({unverifiedCount})
+                </button>
+              )}
             </>}
 
       {selected && (
@@ -187,6 +255,8 @@ export function HistoryPage() {
             <div className="history-detail-amount">
               {hidden ? "••••" : formatAmount(selected)}
             </div>
+
+            {isUnverified(selected) && <p className="error">Unverified token. It may be fake. Do not visit links in its name.</p>}
 
             <p className="history-detail-status">
               {selected.status === "failed" ? "Failed" : "Completed"}

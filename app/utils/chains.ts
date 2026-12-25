@@ -10,6 +10,7 @@ export interface Token {
   address: Address;
   decimals: number;
   logo?: string; // only for tokens found beyond the built-in list
+  unverified?: boolean;
 }
 
 // Order matters: the first chain is the default.

@@ -23,12 +23,12 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
   const [scanError, setScanError] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Use the browser's native QR detector; no extra package required.
+  // Use the browser's QR detector where it exists; Safari needs jsQR, loaded only then.
   useEffect(() => {
     if (!scanOpen) return;
 
     let stopped = false;
-    let frame = 0;
+    let timer = 0;
     let stream: MediaStream | undefined;
 
     async function startScanner() {
@@ -39,17 +39,31 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
           };
         }).BarcodeDetector;
 
-        if (!Detector) {
-          setScanError("QR scanning is not supported in this browser. Enter the address manually.");
-          return;
-        }
-
         if (!navigator.mediaDevices?.getUserMedia) {
           setScanError("Camera access is unavailable. Enter the address manually.");
           return;
         }
 
-        const detector = new Detector({ formats: ["qr_code"] });
+        let read: (video: HTMLVideoElement) => Promise<string | undefined>;
+        if (Detector) {
+          const detector = new Detector({ formats: ["qr_code"] });
+          read = async (video) => (await detector.detect(video))[0]?.rawValue;
+        } else {
+          const { default: jsQR } = await import("jsqr");
+          const canvas = document.createElement("canvas");
+          const context = canvas.getContext("2d", { willReadFrequently: true });
+          if (!context) throw new Error("Canvas unavailable");
+          read = async (video) => {
+            if (!video.videoWidth) return undefined;
+            // Smaller frames keep decoding fast on phones.
+            const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = Math.round(video.videoWidth * scale);
+            canvas.height = Math.round(video.videoHeight * scale);
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const image = context.getImageData(0, 0, canvas.width, canvas.height);
+            return jsQR(image.data, image.width, image.height)?.data;
+          };
+        }
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { facingMode: { ideal: "environment" } }
@@ -69,8 +83,8 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
         const scan = async () => {
           if (stopped) return;
           try {
-            const codes = await detector.detect(video);
-            const value = codes[0]?.rawValue;
+            const value = await read(video);
+            if (stopped) return;
             if (value) {
               const address = value.match(/0x[a-fA-F0-9]{40}/)?.[0];
               if (address) {
@@ -84,7 +98,7 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
           } catch {
             // Ignore individual camera frames that cannot be decoded.
           }
-          if (!stopped) frame = requestAnimationFrame(scan);
+          if (!stopped) timer = window.setTimeout(scan, 200);
         };
 
         scan();
@@ -97,7 +111,7 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
 
     return () => {
       stopped = true;
-      cancelAnimationFrame(frame);
+      clearTimeout(timer);
       stream?.getTracks().forEach(track => track.stop());
       if (videoRef.current) videoRef.current.srcObject = null;
     };

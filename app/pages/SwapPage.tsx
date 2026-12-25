@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { erc20Abi } from "viem";
+import { erc20Abi, formatUnits } from "viem";
 import { ArrowDownUp } from "lucide-react";
 import { convertQuoteToRoute, executeRoute, getQuote, type LiFiStep, type RouteExtended } from "@lifi/sdk";
 import { EthereumProvider } from "@lifi/sdk-provider-ethereum";
@@ -135,10 +135,43 @@ export function SwapPage() {
     return () => clearTimeout(timer);
   }, [step, busy]);
 
+  // Swapping the fee coin must leave enough of it to pay the network fee.
+  const native = from.address === NATIVE;
+  const quotedFee = step && native
+    ? [
+        ...(step.estimate.gasCosts ?? []),
+        ...(step.estimate.feeCosts ?? []).filter((c) => !c.included)
+      ]
+        .filter((c) => c.token.chainId === from.chainId && c.token.address.toLowerCase() === NATIVE)
+        .reduce((sum, c) => sum + BigInt(c.amount), 0n)
+    : 0n;
+  const reserve = quotedFee * 12n / 10n; // 20% margin for price changes
+
+  const fromRef = useRef("");
+  fromRef.current = tokenKey(from);
+  const [maxing, setMaxing] = useState(false);
+
+  async function fillMax() {
+    if (balance === undefined) return;
+    if (!native) { setAmount(formatUnits(balance, from.decimals)); return; }
+    const picked = tokenKey(from);
+    setMaxing(true);
+    try {
+      // No quote yet, so allow for a large swap (500,000 gas) with a 50% margin.
+      const keep = await publicClient(from.chainId).getGasPrice() * 750_000n;
+      if (fromRef.current !== picked) return;
+      if (balance > keep) { setAmount(formatUnits(balance - keep, from.decimals)); setStatus(undefined); }
+      else setStatus({ text: `Your ${from.symbol} balance is too low to swap after the network fee.`, error: true });
+    } catch {
+      setStatus({ text: "Could not estimate the network fee. Enter an amount instead.", error: true });
+    } finally { setMaxing(false); }
+  }
+
   const problem =
     same ? "Choose two different assets." :
     amount && !units ? "Enter a valid amount." :
     units && balance !== undefined && units > balance ? `Not enough ${from.symbol}.` :
+    native && units && balance !== undefined && units + reserve > balance ? `Keep at least ${formatUnits(reserve, from.decimals)} ${from.symbol} for the network fee.` :
     gas === 0n ? `You need a little ${getChain(from.chainId).nativeCurrency.symbol} on ${getChain(from.chainId).name} for the network fee.` :
     undefined;
 
@@ -187,7 +220,9 @@ export function SwapPage() {
         <section className="swap-entry">
           <div className="field">
             From
-            <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}</span>
+            <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}
+              <button type="button" className="link" disabled={!balance || busy || maxing} onClick={fillMax}>Max</button>
+            </span>
           </div>
           <div className="swap-entry-row">
             <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />

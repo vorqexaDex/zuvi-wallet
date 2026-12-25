@@ -76,8 +76,9 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 | `PRIVY_APP_ID` | Same app ID as above |
 | `PRIVY_VERIFICATION_KEY` | Privy public key, on one line with `\n` for line breaks |
 | `ETHERSCAN_API_KEY` | Server-only Etherscan API V2 key for EVM transaction history |
+| `TATUM_API_KEY` | Optional server-only Tatum key, used for a network when Etherscan fails |
 
-Copy `.env.example` to start. Never put `ETHERSCAN_API_KEY` in `public/config.js` or a `VITE_` variable.
+Copy `.env.example` to start. History needs `ETHERSCAN_API_KEY` and `PRIVY_APP_ID`. Never put `ETHERSCAN_API_KEY` or `TATUM_API_KEY` in `public/config.js` or a `VITE_` variable.
 
 ## 7. File map
 ```
@@ -184,8 +185,9 @@ IDs must match. Confirm support in Fonbnk's docs first.
 
 ## 11. Deploy
 Vercel works as is: set the server variables in project settings.
-On another host, route `POST /api/fonbnk-url` to `handleFonbnk` in `server/fonbnk.ts`.
-Static-only hosting runs everything except buy/sell.
+On another host, route `POST /api/fonbnk-url` to `handleFonbnk` in `server/fonbnk.ts` and
+`POST /api/history` to `handleHistory` in `server/history.ts`.
+Static-only hosting runs everything except buy/sell and history.
 
 ## 12. Open items
 - [ ] Privy app ID, login methods and allowed origins

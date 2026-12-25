@@ -84,6 +84,7 @@ Copy `.env.example` to start. Never put `ETHERSCAN_API_KEY` in `public/config.js
 index.html                  Page shell; loads config.js before the app
 public/config.js            Public settings
 public/brand/               Logo, wordmark, favicon (owner's files, do not redraw)
+public/icons/               Built-in coin and network icons (from @web3icons/core, MIT)
 app/main.tsx                Entry; imports index.css then responsive.css
 app/App.tsx                 Theme state and routes
 app/layouts/AppShell.tsx    Header and navigation

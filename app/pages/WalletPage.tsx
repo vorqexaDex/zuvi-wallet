@@ -38,7 +38,15 @@ export function WalletPage() {
 
 
 
-  useEffect(() => { if (address) getPrices(pinned).then((p) => { setPrices(p); writeCache("zuvi-prices", p); }).catch(() => setPrices({})); }, [address]);
+  // A failed or partial price request keeps the saved prices.
+  const loadPrices = useCallback((fresh = false) => {
+    getPrices(pinned, fresh).then((p) => setPrices((old) => {
+      const next = { ...old, ...p };
+      writeCache("zuvi-prices", next);
+      return next;
+    })).catch(() => { /* keep what we have */ });
+  }, [pinned]);
+  useEffect(() => { if (address) loadPrices(); }, [address, loadPrices]);
 
   const allBalances = { ...balances };
   const allPrices = { ...prices };
@@ -48,7 +56,7 @@ export function WalletPage() {
   });
   // Switched-on tokens stay listed while their balance is still loading.
   const extraTokens = [...evm.extra.map((h) => h.token), ...pinned.filter((p) => !evm.extra.some((h) => tokenKey(h.token) === tokenKey(p)))];
-  const refreshAll = () => { void refresh(); void evm.refresh(); };
+  const refreshAll = () => { void refresh(); void evm.refresh(); loadPrices(true); };
   const held = [...TOKENS, ...extraTokens].filter((t) => (allBalances[tokenKey(t)] ?? 0n) > 0n);
   // The switches only choose what is listed. The total still counts everything held.
   const listed = [...TOKENS, ...extraTokens].filter((t) => isListed(prefs, t, allBalances[tokenKey(t)] ?? 0n));

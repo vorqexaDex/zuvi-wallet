@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { erc20Abi } from "viem";
 import { ArrowDownUp } from "lucide-react";
 import { convertQuoteToRoute, executeRoute, getQuote, type LiFiStep, type RouteExtended } from "@lifi/sdk";
 import { EthereumProvider } from "@lifi/sdk-provider-ethereum";
@@ -8,7 +9,7 @@ import { useBalances } from "../wallet/useBalances";
 import { TokenSelect } from "../components/TokenSelect";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { GasHelp } from "../components/GasHelp";
-import { CHAINS, NATIVE, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
+import { CHAINS, NATIVE, TOKENS, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
 import { allTokens, lifi } from "../utils/lifi";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
 
@@ -77,7 +78,25 @@ export function SwapPage() {
   }, []);
 
   const units = toUnits(amount, from.decimals);
-  const balance = address ? balances[tokenKey(from)] : undefined;
+  // useBalances only reads built-in coins, so read any other "From" token here.
+  const builtIn = TOKENS.some((token) => tokenKey(token) === tokenKey(from));
+  const balanceKey = `${address}|${tokenKey(from)}`;
+  const [other, setOther] = useState<{ key: string; value: bigint }>();
+  const [balanceRead, setBalanceRead] = useState(0);
+
+  useEffect(() => {
+    if (!address || builtIn) return;
+    let active = true;
+    publicClient(from.chainId)
+      .readContract({ address: from.address, abi: erc20Abi, functionName: "balanceOf", args: [address] })
+      .then((value) => { if (active) setOther({ key: balanceKey, value }); })
+      .catch(() => { if (active) setOther(undefined); }); // shows "--"
+    return () => { active = false; };
+  }, [balanceKey, builtIn, balanceRead]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const balance = !address ? undefined :
+    builtIn ? balances[tokenKey(from)] :
+    other?.key === balanceKey ? other.value : undefined;
   const gas = address ? balances[`${from.chainId}:${NATIVE}`] : undefined;
   const same = tokenKey(from) === tokenKey(to);
   const key = `${address}|${tokenKey(from)}|${tokenKey(to)}|${units}`;
@@ -145,7 +164,7 @@ export function SwapPage() {
       setAmount("");
     } catch (error) {
       setStatus({ text: link ? `Check the transaction before trying again. ${errorMessage(error)}` : errorMessage(error), link, error: true });
-    } finally { setBusy(false); void refresh(); }
+    } finally { setBusy(false); setBalanceRead((n) => n + 1); void refresh(); }
   }
 
   const totalFeesUsd = step

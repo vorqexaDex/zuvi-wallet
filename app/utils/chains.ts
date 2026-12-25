@@ -21,6 +21,10 @@ const erc20 = (chainId: number, symbol: string, address: Address, decimals = 6):
 const native = (chain: Chain): Token =>
   ({ chainId: chain.id, symbol: chain.nativeCurrency.symbol, address: NATIVE, decimals: 18 });
 
+// CELO's ERC-20 contract shares the native coin's balance, so listing both counts it twice.
+// Verified on celoscan.io ("Celo native asset").
+export const NATIVE_ALIASES = new Set([`${celo.id}:0x471ece3750da237f93b8e339c536989b8978a438`]);
+
 export const TOKENS: Token[] = [
   native(base),
   erc20(base.id, "USDC", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"),

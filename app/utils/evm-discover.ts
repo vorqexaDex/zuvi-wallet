@@ -1,5 +1,5 @@
 import { erc20Abi, type Address } from "viem";
-import { CHAINS, TOKENS, publicClient, tokenKey, type Token } from "./chains";
+import { CHAINS, NATIVE_ALIASES, TOKENS, publicClient, tokenKey, type Token } from "./chains";
 import { allTokens } from "./lifi";
 
 const BATCH = 200;
@@ -12,7 +12,7 @@ export interface Holding { token: Token; amount: bigint; price: number }
  */
 export async function getVerifiedEvmHoldings(owner: Address, pinned: Token[] = []): Promise<{ holdings: Holding[]; failed: string[] }> {
   const { tokens } = await allTokens();
-  const builtIn = new Set(TOKENS.map(tokenKey));
+  const builtIn = new Set([...TOKENS.map(tokenKey), ...NATIVE_ALIASES]);
   const wanted = new Set(pinned.map(tokenKey));
   const holdings: Holding[] = [];
   const failed: string[] = [];
@@ -24,7 +24,7 @@ export async function getVerifiedEvmHoldings(owner: Address, pinned: Token[] = [
       .map((t) => ({ address: t.address as Address, symbol: t.symbol, logo: t.logoURI, price: Number(t.priceUSD) }));
     // Tokens the user switched on are checked even if they have left the verified list.
     for (const p of pinned) {
-      if (p.chainId === chain.id && !list.some((t) => t.address.toLowerCase() === p.address.toLowerCase()))
+      if (p.chainId === chain.id && !NATIVE_ALIASES.has(tokenKey(p)) && !list.some((t) => t.address.toLowerCase() === p.address.toLowerCase()))
         list.push({ address: p.address, symbol: p.symbol, logo: p.logo, price: NaN });
     }
     try {

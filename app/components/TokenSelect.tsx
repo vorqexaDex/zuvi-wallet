@@ -39,7 +39,7 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
         <TokenIcon token={value} />
         <span className="swap-token-current">
           <strong>{value.symbol}</strong>
-          <small>{getChain(value.chainId).name}</small>
+          <small>{getChain(value.chainId).name}{value.unverified ? " · Unverified" : ""}</small>
         </span>
         <ChevronDown className="swap-token-chevron" size={19} />
       </button>
@@ -140,7 +140,7 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
                     <TokenIcon token={t} />
                     <span className="swap-picker-token-info">
                       <strong>{t.symbol}</strong>
-                      <small>{getChain(t.chainId).name}</small>
+                      <small>{getChain(t.chainId).name}{t.unverified ? " · Unverified" : ""}</small>
                     </span>
                     {selected && <Check className="swap-picker-check" size={19} />}
                   </button>

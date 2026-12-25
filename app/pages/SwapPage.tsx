@@ -60,7 +60,9 @@ export function SwapPage() {
             ...(item.name ? { name: item.name } : {}),
             address: item.address as Token["address"],
             decimals: item.decimals,
-            ...(item.logoURI ? { logo: item.logoURI } : {})
+            ...(item.logoURI ? { logo: item.logoURI } : {}),
+            ...(item.verificationStatus !== "verified" && !TOKENS.some((t) => tokenKey(t) === `${chain.id}:${item.address.toLowerCase()}`)
+              ? { unverified: true } : {})
           };
 
           catalog.set(tokenKey(token), token);

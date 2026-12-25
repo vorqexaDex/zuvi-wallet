@@ -21,6 +21,16 @@ export function allTokens(fresh = false) {
   return tokenList.request;
 }
 
+/** tokenKeys of the built-in tokens and those LI.FI marks verified. */
+export async function getVerifiedKeys(): Promise<Set<string>> {
+  const { tokens } = await allTokens();
+  const keys = new Set(TOKENS.map(tokenKey));
+  for (const chain of CHAINS)
+    for (const t of tokens[chain.id] ?? [])
+      if (t.verificationStatus === "verified") keys.add(`${chain.id}:${t.address.toLowerCase()}`);
+  return keys;
+}
+
 /** USD prices for the listed tokens, keyed by tokenKey. */
 export async function getPrices(extra: Token[] = [], fresh = false): Promise<Record<string, number>> {
   const { tokens } = await allTokens(fresh);

@@ -40,7 +40,7 @@ price charts, or trading screens.
 - Privy (`@privy-io/react-auth`): login, embedded EVM wallet, signing
 - LI.FI (`@lifi/sdk` v4, `@lifi/sdk-provider-ethereum`): swaps, bridges, token prices
 - Fonbnk hosted widget: buy and sell
-- `viem`: chain reads and encoding. `jose`: server JWTs. `qrcode.react`, `lucide-react`.
+- `viem`: chain reads and encoding. `jose`: server JWTs. `qrcode.react`, `lucide-react`. `jsqr`: QR scanning where the browser has no detector (iPhone).
 - There is no wagmi and no database. Do not add them without a reason the owner accepts.
 
 ## 5. Run it

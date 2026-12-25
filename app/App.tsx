@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./layouts/AppShell";
 import { WalletPage } from "./pages/WalletPage";
@@ -17,6 +18,11 @@ function initialDark() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+// The key gives each page its own boundary, so leaving a failed page clears the error.
+const page = (name: string, element: ReactNode) => (
+  <ErrorBoundary key={name}><Suspense fallback={null}>{element}</Suspense></ErrorBoundary>
+);
+
 export default function App() {
   const [dark, setDark] = useState(initialDark);
   useEffect(() => { document.body.classList.toggle("dark", dark); }, [dark]);
@@ -29,11 +35,11 @@ export default function App() {
     <WalletProvider dark={dark}>
       <Routes>
         <Route element={<AppShell dark={dark} toggleTheme={toggle} />}>
-          <Route path="/wallet/:asset?" element={<WalletPage />} />
-          <Route path="/history" element={<Suspense fallback={null}><HistoryPage /></Suspense>} />
-          <Route path="/tokens" element={<Suspense fallback={null}><TokensPage /></Suspense>} />
-          <Route path="/swap" element={<Suspense fallback={null}><SwapPage /></Suspense>} />
-          <Route path="/buy" element={<Suspense fallback={null}><BuyPage /></Suspense>} />
+          <Route path="/wallet/:asset?" element={page("wallet", <WalletPage />)} />
+          <Route path="/history" element={page("history", <HistoryPage />)} />
+          <Route path="/tokens" element={page("tokens", <TokensPage />)} />
+          <Route path="/swap" element={page("swap", <SwapPage />)} />
+          <Route path="/buy" element={page("buy", <BuyPage />)} />
           <Route path="*" element={<Navigate to="/wallet" replace />} />
         </Route>
       </Routes>

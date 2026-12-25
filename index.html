@@ -10,7 +10,13 @@
     <link rel="preconnect" href="https://li.quest" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- React replaces this. It appears only if the app has not started after 8 seconds. -->
+      <style>@keyframes boot { to { visibility: visible; } }</style>
+      <p style="visibility:hidden;animation:boot 0s 8s forwards;text-align:center;font-family:sans-serif;margin-top:40vh">
+        Zuvi is taking too long to load. <a href="">Reload</a>
+      </p>
+    </div>
     <script src="/config.js"></script>
     <script type="module" src="/app/main.tsx"></script>
   </body>

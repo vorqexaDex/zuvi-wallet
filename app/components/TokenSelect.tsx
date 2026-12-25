@@ -3,11 +3,15 @@ import { Check, ChevronDown, Globe, Search, X } from "lucide-react";
 import { CHAINS, getChain, tokenKey, type Token } from "../utils/chains";
 import { TokenIcon, ChainIcon } from "./TokenIcon";
 
+const PAGE = 50;
+
 export function TokenSelect({ label, value, onChange, disabled, tokens }:
   { label: string; value: Token; onChange(t: Token): void; disabled?: boolean; tokens: Token[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [chain, setChain] = useState(0);
+  // The catalog has thousands of tokens, so draw them a page at a time.
+  const [limit, setLimit] = useState(PAGE);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -24,6 +28,7 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
     setOpen(false);
     setQuery("");
     setChain(0);
+    setLimit(PAGE);
   }
 
   return (
@@ -71,10 +76,10 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
                 type="search"
                 placeholder="Search token or paste address"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }}
               />
               {query && (
-                <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>
+                <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setLimit(PAGE); }}>
                   <X size={16} />
                 </button>
               )}
@@ -108,6 +113,7 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
                     aria-pressed={network.id === chain}
                     onClick={(e) => {
                       setChain(network.id);
+                      setLimit(PAGE);
                       const menu = e.currentTarget.parentElement;
                       menu?.setAttribute("hidden", "");
                       menu?.previousElementSibling?.setAttribute("aria-expanded", "false");
@@ -125,7 +131,7 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
                 <span>Available assets</span>
                 <span>{shown.length.toLocaleString()}</span>
               </div>
-              {shown.slice(0, 20).map((t) => {
+              {shown.slice(0, limit).map((t) => {
                 const selected = tokenKey(t) === tokenKey(value);
                 return (
                   <button
@@ -146,6 +152,11 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
                   </button>
                 );
               })}
+              {shown.length > limit && (
+                <button type="button" className="secondary-button" onClick={() => setLimit((n) => n + PAGE)}>
+                  Show more
+                </button>
+              )}
               {shown.length === 0 && (
                 <div className="swap-picker-empty">
                   <Search size={25} />

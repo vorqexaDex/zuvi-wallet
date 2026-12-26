@@ -1,3 +1,4 @@
+import { Spinner } from "./Spinner";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
 import { useWallet } from "../wallet/context";
@@ -30,7 +31,7 @@ export function ImportSheet({ onClose }: { onClose(): void }) {
       <input id="import-key" type="password" className="text-input" autoComplete="off" spellCheck={false} value={key} disabled={busy} onChange={(e) => setKey(e.target.value)} />
       <p className="note">Only import a key you own. Zuvi support will never ask for it.</p>
       {failed && <p className="error">Import failed. Check the key. You can only import one wallet.</p>}
-      <button type="button" className="primary-button" disabled={!valid || busy} onClick={submit}>{busy ? "Importing…" : "Import wallet"}</button>
+      <button type="button" className="primary-button" disabled={!valid || busy} onClick={submit}>{busy ? <Spinner label="Importing" /> : "Import wallet"}</button>
     </Sheet>
   );
 }

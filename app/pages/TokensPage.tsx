@@ -1,3 +1,4 @@
+import { Spinner } from "../components/Spinner";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
@@ -82,7 +83,7 @@ export function TokensPage() {
       </div>
       <ChainSelect value={chain} onChange={setChain} />
       {error && <p className="error">Could not load the full token list. <button type="button" className="link" onClick={() => setAttempt((n) => n + 1)}>Retry</button></p>}
-      {!catalog && !error && <p className="note">Loading all tokens…</p>}
+      {!catalog && !error && <Spinner label="Loading tokens" />}
       <ul className="manage-list">
         {rows.map(({ token, name, price }) => {
           const key = tokenKey(token);
@@ -109,7 +110,6 @@ export function TokensPage() {
         })}
       </ul>
       {catalog && matches.length === 0 && <p className="note">No supported token matches that.</p>}
-      {matches.length > LIMIT && <p className="note">Showing {LIMIT} of {matches.length.toLocaleString("en-US")}. Search to find more.</p>}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { Toast, type ToastState } from "../components/Toast";
 import { useState, type ChangeEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Download, Headphones, Info, KeyRound, Pencil, Settings2, ShieldCheck, Tag, Trash2 } from "lucide-react";
@@ -61,22 +62,21 @@ function ManageAccount() {
   const profile = useProfile(address);
   const [sheet, setSheet] = useState<"name" | "import" | "remove">();
   const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<ToastState>();
 
   if (!address) return <ConnectButton />;
-  const only = wallet.addresses.length < 2;
 
   // Saved in the browser first, then sent to the server.
   async function save(change: Profile) {
     if (!address) return;
     if (!saveProfile(address, { ...profile, ...change, unsynced: true })) {
-      setMessage("Could not save. Browser storage is full or blocked.");
+      setToast({ kind: "error", text: "Couldn't save" });
       return;
     }
-    if (!authenticated) { setMessage("Saved on this device."); return; }
-    setMessage("Saving…");
-    try { await pushProfile(getAccessToken, address); setMessage("Saved and synced."); }
-    catch { setMessage("Saved on this device. It will sync the next time you open the app."); }
+    if (!authenticated) { setToast({ kind: "done", text: "Saved" }); return; }
+    setToast({ kind: "busy", text: "Saving" });
+    try { await pushProfile(getAccessToken, address); setToast({ kind: "done", text: "Saved" }); }
+    catch { setToast({ kind: "done", text: "Saved on this device" }); }
   }
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
@@ -84,7 +84,7 @@ function ManageAccount() {
     e.target.value = "";
     if (!file) return;
     try { await save({ photo: await shrinkPhoto(file) }); }
-    catch { setMessage("Could not read that picture. Try another one."); }
+    catch { setToast({ kind: "error", text: "Couldn't use that picture" }); }
   }
 
   return (
@@ -100,7 +100,6 @@ function ManageAccount() {
         <strong>{profile.name || "My wallet"}</strong>
         <AddressChip address={address} />
         {profile.photo && <button type="button" className="link" onClick={() => void save({ photo: undefined })}>Remove picture</button>}
-        {message && <p className="note" role="status">{message}</p>}
       </div>
       <div className="menu">
         <button type="button" className="menu-row" onClick={() => { setName(profile.name ?? ""); setSheet("name"); }}>
@@ -109,8 +108,8 @@ function ManageAccount() {
         <button type="button" className="menu-row" onClick={() => setSheet("import")}><Download size={20} /><span>Import wallet</span><ChevronRight size={17} /></button>
         <button type="button" className="menu-row" onClick={wallet.exportKey}><KeyRound size={20} /><span>Export private key</span><ChevronRight size={17} /></button>
       </div>
-      <button type="button" className="secondary-button danger-outline" disabled={only} onClick={() => setSheet("remove")}><Trash2 size={15} /> Remove wallet</button>
-      {only && <p className="note">You cannot remove your only wallet.</p>}
+      {wallet.addresses.length > 1 && <button type="button" className="secondary-button danger-outline" onClick={() => setSheet("remove")}><Trash2 size={15} /> Remove wallet</button>}
+      {toast && <Toast toast={toast} onClose={() => setToast(undefined)} />}
       {sheet === "name" && (
         <Sheet title="Wallet name" onClose={() => setSheet(undefined)}>
           <input className="text-input" aria-label="Wallet name" maxLength={24} placeholder="My wallet" value={name} onChange={(e) => setName(e.target.value)} />

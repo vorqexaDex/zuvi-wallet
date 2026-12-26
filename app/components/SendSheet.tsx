@@ -1,3 +1,4 @@
+import { Spinner } from "./Spinner";
 import { useEffect, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
 import { Sheet } from "./Sheet";
@@ -226,7 +227,7 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
       <input id="send-amount" className="text-input" inputMode="decimal" placeholder="0.0" value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
       {problem && <p className="error">{problem}</p>}
       {gas === 0n && <GasHelp key={token.chainId} chainId={token.chainId} />}
-      <button type="button" className="primary-button" disabled={!canSend} onClick={send}>{busy ? "Sending…" : `Send ${token.symbol}`}</button>
+      <button type="button" className="primary-button" disabled={!canSend} onClick={send}>{busy ? <Spinner label="Sending" /> : `Send ${token.symbol}`}</button>
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.hash && <a href={explorerUrl(token.chainId, `tx/${status.hash}`)} target="_blank" rel="noreferrer">View</a>}</p>}
       <p className="note">Transfers cannot be reversed. Check the address and network.</p>

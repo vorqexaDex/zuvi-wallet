@@ -1,3 +1,4 @@
+import { Spinner } from "../components/Spinner";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
@@ -47,7 +48,7 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
           <button type="button" className="icon-button" onClick={toggleTheme} aria-label={dark ? "Use light theme" : "Use dark theme"}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
           {wallet.authenticated
             ? <button type="button" className="wallet-button" onClick={wallet.logout}>Disconnect</button>
-            : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>{wallet.ready ? "Create wallet" : "Loading…"}</button>}
+            : <button type="button" className="wallet-button" disabled={!wallet.configured || !wallet.ready} onClick={wallet.login}>{wallet.ready ? "Create wallet" : <Spinner />}</button>}
         </div>
       </header>
       <main className="page-content" key={wallet.address ?? "guest"}><Outlet /></main>

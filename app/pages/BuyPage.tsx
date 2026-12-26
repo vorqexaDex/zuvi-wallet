@@ -1,3 +1,4 @@
+import { Spinner } from "../components/Spinner";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useWallet } from "../wallet/context";
@@ -76,7 +77,7 @@ export function BuyPage() {
       {badAmount && <p className="error">Enter a valid amount.</p>}
       {!wallet.address ? <ConnectButton label="Create wallet" /> :
         <button type="button" className={`primary-button ${flow === "buy" ? "green" : ""}`} disabled={busy || badAmount} onClick={start}>
-          {busy ? "Opening…" : `Continue to ${flow} with ${country.method}`}
+          {busy ? <Spinner label="Opening" /> : `Continue to ${flow} with ${country.method}`}
         </button>}
       {error && <p className="error" role="alert">{error}</p>}
       {link && <p className="note"><a href={link} target="_blank" rel="noreferrer">Open the payment page</a> if it did not open.</p>}

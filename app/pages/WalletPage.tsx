@@ -1,3 +1,4 @@
+import { Spinner } from "../components/Spinner";
 import { useCallback, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, History, Banknote, Plus, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -86,7 +87,7 @@ export function WalletPage() {
         </div>
         {(failed.length > 0 || evmFailed.length > 0) && <p className="note">Some balances may be out of date. Tap refresh.</p>}
         {visible.length === 0
-          ? <div className="empty-state">{loading ? "Loading balances…" : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</>}</div>
+          ? <div className="empty-state">{loading ? <Spinner label="Loading balances" /> : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>
                 <Link to={`/wallet/${tokenKey(t)}`}>
@@ -106,7 +107,7 @@ export function WalletPage() {
         {selected && address
           ? <AssetDetails token={selected} amount={allBalances[asset] ?? 0n} price={allPrices[asset]} owner={address}
               hidden={hidden} live={live} onSend={() => setSheet("send")} onReceive={() => setSheet("receive")} />
-          : <p className="note">Looking for this asset…</p>}
+          : <Spinner />}
       </AssetCard>}
 
       {sheet === "send" && <SendSheet balances={chain && !asset ? Object.fromEntries(Object.entries(allBalances).filter(([k]) => k.startsWith(`${chain}:`))) : allBalances} extraTokens={extraTokens} initial={asset ? selected : undefined} onClose={close} onSent={refreshAll} />}

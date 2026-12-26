@@ -62,7 +62,6 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
             <header className="swap-picker-header">
               <div>
                 <h2>Select asset</h2>
-                <p>Choose a token to {label === "From" ? "swap from" : "receive"}.</p>
               </div>
               <button type="button" className="swap-picker-close" aria-label="Close" onClick={close}>
                 <X size={19} />
@@ -127,10 +126,6 @@ export function TokenSelect({ label, value, onChange, disabled, tokens }:
             </div>
 
             <div className="swap-picker-list">
-              <div className="swap-picker-count">
-                <span>Available assets</span>
-                <span>{shown.length.toLocaleString()}</span>
-              </div>
               {shown.slice(0, limit).map((t) => {
                 const selected = tokenKey(t) === tokenKey(value);
                 return (

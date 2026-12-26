@@ -1,3 +1,4 @@
+import { Spinner } from "./components/Spinner";
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { markChanged } from "./utils/pending";
 import { useSynced } from "./wallet/useSynced";
@@ -24,7 +25,7 @@ function initialDark() {
 
 // The key gives each page its own boundary, so leaving a failed page clears the error.
 const page = (name: string, element: ReactNode) => (
-  <ErrorBoundary key={name}><Suspense fallback={null}>{element}</Suspense></ErrorBoundary>
+  <ErrorBoundary key={name}><Suspense fallback={<Spinner />}>{element}</Suspense></ErrorBoundary>
 );
 
 export default function App() {

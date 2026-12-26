@@ -1,3 +1,4 @@
+import { Spinner } from "../components/Spinner";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, ExternalLink, History, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -199,11 +200,9 @@ export function HistoryPage() {
               )}
 
               {!verified || (loading && items.length === 0)
-                ? <div className="empty-state">Loading transactions…</div>
+                ? <Spinner label="Loading transactions" />
                 : filtered.length === 0
-                  ? <div className="empty-state">
-                      {loading ? "Checking transactions…" : "No transactions found on this network."}
-                    </div>
+                  ? loading ? <Spinner label="Loading transactions" /> : <div className="empty-state">No transactions yet.</div>
                   : <div className="history-cards">
                       {filtered.map((item) => {
                         const outgoing = item.from.toLowerCase() === address!.toLowerCase();

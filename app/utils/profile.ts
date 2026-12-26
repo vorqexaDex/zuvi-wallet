@@ -1,5 +1,6 @@
-// Wallet name and picture. Saved on this device only.
-export interface Profile { name?: string; photo?: string }
+// Wallet name and picture. This is the browser's copy; sync.ts shares it between devices.
+export interface Profile { name?: string; photo?: string; unsynced?: boolean }
+export const PROFILE_CHANGED = "zuvi-profile";
 
 const storageKey = (address: string) => `zuvi-profile:${address.toLowerCase()}`;
 
@@ -11,7 +12,11 @@ export function readProfile(address?: string): Profile {
 
 /** Returns false when the browser would not save it. */
 export function saveProfile(address: string, profile: Profile) {
-  try { localStorage.setItem(storageKey(address), JSON.stringify(profile)); return true; }
+  try {
+    localStorage.setItem(storageKey(address), JSON.stringify(profile));
+    window.dispatchEvent(new Event(PROFILE_CHANGED));
+    return true;
+  }
   catch { return false; }
 }
 

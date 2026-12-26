@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Download, Headphones, Info, KeyRound, Settings2, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { useWallet } from "../wallet/context";
@@ -8,7 +8,9 @@ import { AddressChip } from "../components/AddressChip";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { ImportSheet } from "../components/ImportSheet";
 import { RemoveSheet } from "../components/RemoveSheet";
-import { readProfile, saveProfile, shrinkPhoto, type Profile } from "../utils/profile";
+import { saveProfile, shrinkPhoto, type Profile } from "../utils/profile";
+import { useProfile } from "../wallet/useProfile";
+import { pushProfile } from "../utils/sync";
 
 const menu = [
   { to: "manage", label: "Manage app", Icon: Settings2 },
@@ -21,9 +23,9 @@ const menu = [
 export function ProfilePage() {
   const { section } = useParams();
   const { address } = useWallet();
+  const profile = useProfile(address);
 
   if (!section) {
-    const profile = readProfile(address);
     return (
       <section className="screen">
         <div className="profile-head">
@@ -53,9 +55,14 @@ export function ProfilePage() {
 }
 
 function EditProfile() {
-  const { address } = useWallet();
-  const [profile, setProfile] = useState<Profile>(() => readProfile(address));
+  const { address, authenticated, getAccessToken } = useWallet();
+  const saved = useProfile(address);
+  const [draft, setDraft] = useState<Profile>(); // unsaved edits
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const profile = draft ?? saved;
+  const setProfile = (change: (p: Profile) => Profile) => setDraft((d) => change(d ?? saved));
+  useEffect(() => { setDraft(undefined); setMessage(""); }, [address]);
 
   if (!address) return <ConnectButton />;
 
@@ -70,6 +77,18 @@ function EditProfile() {
     } catch { setMessage("Could not read that picture. Try another one."); }
   }
 
+  async function save() {
+    if (!address) return;
+    const next = { name: profile.name?.trim(), photo: profile.photo, unsynced: true };
+    if (!saveProfile(address, next)) { setMessage("Could not save. Browser storage is full or blocked."); return; }
+    setDraft(undefined);
+    if (!authenticated) { setMessage("Saved on this device."); return; }
+    setBusy(true);
+    try { await pushProfile(getAccessToken, address); setMessage("Saved and synced."); }
+    catch { setMessage("Saved on this device. It will sync the next time you open the app."); }
+    finally { setBusy(false); }
+  }
+
   return (
     <>
       <div className="profile-head">
@@ -80,10 +99,9 @@ function EditProfile() {
       <label className="field" htmlFor="wallet-name">Wallet name</label>
       <input id="wallet-name" className="text-input" maxLength={24} placeholder="My wallet" value={profile.name ?? ""}
         onChange={(e) => { setProfile((p) => ({ ...p, name: e.target.value })); setMessage(""); }} />
-      <button type="button" className="primary-button" onClick={() =>
-        setMessage(saveProfile(address, { ...profile, name: profile.name?.trim() }) ? "Saved." : "Could not save. Browser storage is full or blocked.")}>Save</button>
+      <button type="button" className="primary-button" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
       {message && <p className="note" role="status">{message}</p>}
-      <p className="note">Your name and picture stay on this device only.</p>
+      <p className="note">Your name and picture sync to every device where you sign in.</p>
     </>
   );
 }

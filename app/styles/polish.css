@@ -1,0 +1,79 @@
+/* One design system for every screen: type, spacing, shape and motion.
+   Loaded last. Change the tokens here instead of styling one screen differently. */
+:root{
+  --radius-control:14px;   /* inputs, small tiles */
+  --radius-surface:20px;   /* cards and groups */
+  --radius-pill:999px;     /* buttons, chips, switches */
+  --text-xs:12px;--text-sm:13px;--text-md:15px;--text-lg:18px;--text-xl:28px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+body.dark{--line:#262626}
+
+/* Type */
+body{line-height:1.45;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+h1{font-size:var(--text-xl);font-weight:800;letter-spacing:-.03em}
+.section-title h2,.sheet-head h2,.swap-picker-header h2{font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em}
+.token-list span,.manage-name,.manage-amount{font-size:var(--text-md)}
+.token-list small,.manage-list small,.asset-row small,.history-card small,.swap-picker-token-info small,
+.swap-picker-networks button,.swap-picker-count,.history-hash{font-size:var(--text-xs)}
+.note,.error,.field,.details,.link{font-size:var(--text-sm)}
+
+/* The balance is the one big thing on screen */
+.balance-card{gap:10px;padding:24px;border-radius:24px}
+.balance-card strong{font-size:clamp(32px,11vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.045em}
+.balance-card span,.balance-card small{font-size:var(--text-sm)}
+
+/* Shape and borders */
+.card,.swap-box,.swap-group,.info-list,.profile-card{border-radius:var(--radius-surface)}
+.swap-group,.info-list{border:1px solid var(--line)}
+.selects select,.text-input,.scan-button,.swap-option,.history-card,.history-explorer-link,
+.swap-picker-search,.swap-token-trigger,.asset-menu,.warning,.error,.empty-state,.history-tab{border-radius:var(--radius-control)}
+.asset-actions button,.asset-actions a{border-radius:var(--radius-surface);padding:16px 6px;gap:8px;font-size:var(--text-sm)}
+
+/* Buttons and fields share one height */
+.primary-button,.secondary-button{min-height:52px;font-size:var(--text-md);font-weight:800}
+.text-input,.selects select{min-height:50px;padding:12px 14px;transition:border-color .15s}
+.text-input:focus{border-color:var(--accent-text)}
+.icon-button{width:40px;height:40px}
+.wallet-button{min-height:40px;font-size:var(--text-sm)}
+
+/* Rows */
+.token-list a{align-items:center;gap:12px;padding:14px 8px}
+.token-list li:last-child a,.manage-list li:last-child label{border-bottom:0}
+.menu-row{padding:16px 8px;border-radius:var(--radius-control);font-size:var(--text-md)}
+.empty-state{padding:36px 20px;font-size:var(--text-sm);line-height:1.6}
+
+.history-tab{width:100%;padding:17px 18px;font-size:var(--text-md);font-weight:700}
+.history-tab span{margin-left:auto;font-size:var(--text-sm)}
+
+/* Spacing */
+.page-content>.screen>h1:first-child{margin-bottom:24px}
+.asset-actions{margin:16px 0 32px}
+.history-back{margin-bottom:16px}
+
+/* Motion: only to answer what you just did */
+button,a.menu-row,.asset-actions a,.history-tab,.nav-item,.token-list a{
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .15s,border-color .15s,color .15s,opacity .15s,scale .12s var(--ease);
+}
+button:not(:disabled):not(.card-handle):active,.asset-actions a:active,.nav-item:active,.history-tab:active{scale:.97}
+.menu-row:active,.token-list a:active{background:var(--surface)}
+@media (hover:hover){
+  .menu-row:hover,.token-list a:hover,.manage-list label:hover{background:var(--surface)}
+  .asset-actions button:not(:disabled):hover,.asset-actions a:hover,.history-tab:hover,.icon-button:hover{border-color:var(--accent-text)}
+  .primary-button:not(:disabled):hover,.wallet-button:not(:disabled):hover{filter:brightness(1.12)}
+  .nav-item:not(.active):hover{color:var(--text)}
+}
+.page-content>.screen{animation:fade .18s ease-out}
+.sheet,.history-detail{animation:sheet-in .26s var(--ease)}
+.backdrop,.history-detail-backdrop{animation:fade .18s ease-out}
+.chain-menu:not([hidden]){animation:menu-in .14s var(--ease)}
+@keyframes sheet-in{from{opacity:0;translate:0 28px}}
+@keyframes menu-in{from{opacity:0;translate:0 -6px}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important}
+  .page-content>.screen,.sheet,.history-detail,.backdrop,.history-detail-backdrop,.chain-menu,.drawer[open],.toast{animation:none!important}
+  button:active,a:active{scale:1!important}
+}

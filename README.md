@@ -119,6 +119,7 @@ app/utils/runtime-config.ts Reads public settings
 app/utils/cache.ts          Saved public data (address, balances, prices, logos) for instant loading
 app/styles/index.css        Phone layout, colours, themes
 app/styles/responsive.css   Tablet, desktop, small and sideways phones
+app/styles/polish.css       Shared design tokens: type, shape, spacing, motion (loaded last)
 server/fonbnk.ts            SERVER ONLY: verifies the user and signs the Fonbnk link
 api/fonbnk-url.ts           Vercel function wrapping server/fonbnk.ts
 vite.config.ts              Also serves /api/fonbnk-url during development

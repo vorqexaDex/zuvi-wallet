@@ -1,0 +1,2 @@
+#!/bin/sh
+sed -i -E '/^co-authored-by:.*(claude|anthropic)/Id; /Generated with.*Claude Code/d; /^Claude-Session:/d' "$1"

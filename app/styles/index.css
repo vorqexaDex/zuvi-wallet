@@ -709,3 +709,6 @@ body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}
 .top-avatar{display:flex;border-radius:50%}
 .top-avatar .avatar{width:36px;height:36px}
 .top-avatar .avatar svg{width:18px;height:18px}
+.avatar-edit{position:relative;display:inline-flex}
+.avatar-pen{position:absolute;right:-2px;bottom:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--zuvi-maroon);color:#fff;border:2px solid var(--bg);cursor:pointer}
+.menu-row small{color:var(--muted);font-weight:500;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

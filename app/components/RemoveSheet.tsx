@@ -28,7 +28,7 @@ export function RemoveSheet({ address, balance, onClose }: { address: Address; b
       </label>
       <button type="button" className="primary-button danger" disabled={!agreed} onClick={() => { wallet.removeWallet(address); onClose(); }}>Remove wallet</button>
       <button type="button" className="secondary-button" onClick={onClose}>Cancel</button>
-      <p className="note">This hides the wallet on this device only. It is not erased, and you can restore it.</p>
+      <p className="note">The wallet is not erased. To get it back, you must import its private key. Without the key, you cannot bring it back in Zuvi.</p>
     </Sheet>
   );
 }

@@ -1,7 +1,7 @@
 import { Toast, type ToastState } from "../components/Toast";
 import { useState, type ChangeEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Download, FileText, Headphones, KeyRound, Pencil, Settings2, ShieldCheck, Tag, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, KeyRound, Pencil, Tag, Trash2 } from "lucide-react";
 import { useWallet } from "../wallet/context";
 import { usePortfolio } from "../wallet/usePortfolio";
 import { Avatar } from "../components/Avatar";
@@ -12,16 +12,10 @@ import { SecurityPrivacy } from "../components/SecurityPrivacy";
 import { TermsOfUse } from "../components/TermsOfUse";
 import { ImportSheet } from "../components/ImportSheet";
 import { RemoveSheet } from "../components/RemoveSheet";
+import { PROFILE_MENU } from "../utils/profile-menu";
 import { saveProfile, shrinkPhoto, type Profile } from "../utils/profile";
 import { useProfile } from "../wallet/useProfile";
 import { pushProfile } from "../utils/sync";
-
-const menu = [
-  { to: "manage", label: "Manage account", Icon: Settings2 },
-  { to: "security", label: "Security and privacy", Icon: ShieldCheck },
-  { to: "support", label: "Support", Icon: Headphones },
-  { to: "terms", label: "Terms of Use", Icon: FileText }
-];
 
 export function ProfilePage() {
   const { section } = useParams();
@@ -37,7 +31,7 @@ export function ProfilePage() {
           {address ? <AddressChip address={address} /> : <ConnectButton />}
         </div>
         <nav className="menu" aria-label="Profile">
-          {menu.map(({ to, label, Icon }) => (
+          {PROFILE_MENU.map(({ to, label, Icon }) => (
             <Link key={to} to={to} className="menu-row"><Icon size={20} /><span>{label}</span><ChevronRight size={17} /></Link>
           ))}
         </nav>
@@ -47,7 +41,7 @@ export function ProfilePage() {
 
   if (section === "edit") return <Navigate to="/profile/manage" replace />;
 
-  const title = menu.find((item) => item.to === section)?.label ?? "Profile";
+  const title = PROFILE_MENU.find((item) => item.to === section)?.label ?? "Profile";
   return (
     <section className="screen">
       <Link to="/profile" className="history-back"><ChevronLeft size={15} />Profile</Link>

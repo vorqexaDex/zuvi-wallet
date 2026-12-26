@@ -102,6 +102,8 @@ app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell placeholder
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/components/AddressChip.tsx  Wallet address with tap to copy
+app/components/ProfileDrawer.tsx    Side panel: header picture or swipe right from the left side
+app/utils/profile-menu.ts           Menu shared by the panel and the Profile page
 app/components/SecurityPrivacy.tsx  Security and privacy text
 app/components/TermsOfUse.tsx   Terms of Use text
 app/components/RemoveSheet.tsx  Warning and confirmation before removing a wallet

@@ -1,6 +1,7 @@
 import { Spinner } from "../components/Spinner";
-import { useEffect } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
+import { ProfileDrawer } from "../components/ProfileDrawer";
 import { Avatar } from "../components/Avatar";
 import { useProfile } from "../wallet/useProfile";
 import { pushPrefs, syncProfiles } from "../utils/sync";
@@ -20,6 +21,9 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
   const wallet = useWallet();
   const profile = useProfile(wallet.address);
   const addresses = wallet.addresses.join();
+  const [drawer, setDrawer] = useState(false);
+  const openDrawer = useCallback(() => setDrawer(true), []);
+  const closeDrawer = useCallback(() => setDrawer(false), []);
   useEffect(() => {
     if (!wallet.authenticated || !addresses) return;
     // If this fails, the browser copy stays and the next visit tries again.
@@ -41,7 +45,7 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
     <div className="app-frame">
       <header className="topbar">
         <div className="top-actions">
-          <Link to="/profile" className="top-avatar" aria-label="Profile"><Avatar photo={profile.photo} /></Link>
+          <button type="button" className="top-avatar" onClick={openDrawer} aria-label="Open profile menu"><Avatar photo={profile.photo} /></button>
           <Logo />
         </div>
         <div className="top-actions">
@@ -57,6 +61,7 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
           <NavLink key={to} to={to} className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}><Icon size={18} /><span>{label}</span></NavLink>
         ))}
       </nav>
+      <ProfileDrawer open={drawer} onOpen={openDrawer} onClose={closeDrawer} />
     </div>
   );
 }

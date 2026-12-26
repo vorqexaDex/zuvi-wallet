@@ -1,10 +1,11 @@
 import { readProfile, saveProfile, type Profile } from "./profile";
+import { readPending, readRemoved, writeRemoved } from "./removed";
 
 // Keeps wallet names and pictures the same on every device. The browser copy is used
 // straight away; a change that has not reached the server yet is marked `unsynced`.
 
 type GetToken = () => Promise<string | null>;
-interface Remote { data: { profiles?: Record<string, { name?: string }> }; photos: Record<string, string>; }
+interface Remote { data: { profiles?: Record<string, { name?: string }>; removed?: Record<string, boolean> }; photos: Record<string, string>; }
 
 async function call<T>(getToken: GetToken, body: object): Promise<T> {
   const token = await getToken();
@@ -37,8 +38,22 @@ async function upload(getToken: GetToken, address: string) {
 
 export const pushProfile = (getToken: GetToken, address: string) => inTurn(() => upload(getToken, address));
 
+async function syncRemoved(getToken: GetToken, remote: Record<string, boolean>) {
+  const changes = { ...readPending() };
+  // First time: send removals made before syncing existed.
+  for (const a of readRemoved()) if (!(a in remote) && !(a in changes)) changes[a] = true;
+  if (Object.keys(changes).length) await call(getToken, { action: "save", data: { removed: changes } });
+  // Keep anything changed while we were sending.
+  const pending = Object.fromEntries(Object.entries(readPending()).filter(([a, v]) => changes[a] !== v));
+  const merged = { ...remote, ...changes, ...pending };
+  const list = Object.keys(merged).filter((a) => merged[a]);
+  const same = list.sort().join() === readRemoved().sort().join();
+  if (!same || Object.keys(pending).length !== Object.keys(readPending()).length) writeRemoved(list, pending);
+}
+
 export const syncProfiles = (getToken: GetToken, addresses: string[]) => inTurn(async () => {
   const remote = await call<Remote>(getToken, { action: "load" });
+  await syncRemoved(getToken, remote.data.removed ?? {});
   for (const address of addresses) {
     const key = address.toLowerCase();
     const local: Profile = readProfile(address);

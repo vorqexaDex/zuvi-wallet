@@ -111,7 +111,6 @@ function ManageAccount() {
       </div>
       <button type="button" className="secondary-button danger-outline" disabled={only} onClick={() => setSheet("remove")}><Trash2 size={15} /> Remove wallet</button>
       {only && <p className="note">You cannot remove your only wallet.</p>}
-      {wallet.removed.length > 0 && <p className="note"><button type="button" className="link" onClick={wallet.restoreWallets}>Restore removed ({wallet.removed.length})</button></p>}
       {sheet === "name" && (
         <Sheet title="Wallet name" onClose={() => setSheet(undefined)}>
           <input className="text-input" aria-label="Wallet name" maxLength={24} placeholder="My wallet" value={name} onChange={(e) => setName(e.target.value)} />

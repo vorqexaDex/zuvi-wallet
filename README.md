@@ -62,6 +62,7 @@ Without a Privy app ID the app still loads and shows a disabled "Create wallet" 
 | --- | --- |
 | `VITE_PRIVY_APP_ID` | Privy app ID. Turns on login. |
 | `VITE_PRIVY_LOGIN_METHODS` | Comma list. Each must also be enabled in the Privy dashboard. |
+| `VITE_RPC_<NETWORK>` | Optional RPC URL per network (`BASE`, `CELO`, `POLYGON`, `BNB`, `ARBITRUM`, `OPTIMISM`, `ETHEREUM`). Public RPC is the backup. Keys must be domain-restricted. |
 | `VITE_LIFI_INTEGRATOR` | Name registered at portal.li.fi (`zuvi`) |
 | `VITE_LIFI_FEE_RATE` | `0.01` is 1%. Values outside 0 to 0.05 fall back to 0.01. `0` disables the fee. |
 

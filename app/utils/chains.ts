@@ -1,4 +1,5 @@
-import { createPublicClient, http, type Address, type Chain } from "viem";
+import { createPublicClient, fallback, http, type Address, type Chain } from "viem";
+import { getRuntimeConfig } from "./runtime-config";
 import { arbitrum, base, bsc, celo, mainnet, optimism, polygon } from "viem/chains";
 
 export const NATIVE: Address = "0x0000000000000000000000000000000000000000";
@@ -56,10 +57,18 @@ export const explorerUrl = (chainId: number, path: string) =>
   `${getChain(chainId).blockExplorers!.default.url}/${path}`;
 
 const clients = new Map<number, ReturnType<typeof createPublicClient>>();
+const RPC_SETTING: Record<number, `VITE_RPC_${string}` & keyof ReturnType<typeof getRuntimeConfig>> = {
+  [base.id]: "VITE_RPC_BASE", [celo.id]: "VITE_RPC_CELO", [polygon.id]: "VITE_RPC_POLYGON", [bsc.id]: "VITE_RPC_BNB",
+  [arbitrum.id]: "VITE_RPC_ARBITRUM", [optimism.id]: "VITE_RPC_OPTIMISM", [mainnet.id]: "VITE_RPC_ETHEREUM"
+};
+
 export function publicClient(chainId: number) {
   let client = clients.get(chainId);
   if (!client) {
-    client = createPublicClient({ chain: getChain(chainId), transport: http() });
+    const own = getRuntimeConfig()[RPC_SETTING[chainId]]?.trim();
+    // Your own server first; the public one is the backup.
+    const transport = own?.startsWith("https://") ? fallback([http(own), http()]) : http();
+    client = createPublicClient({ chain: getChain(chainId), transport });
     clients.set(chainId, client);
   }
   return client;

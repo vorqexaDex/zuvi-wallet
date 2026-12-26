@@ -3,6 +3,14 @@ export interface RuntimeConfig {
   VITE_PRIVY_LOGIN_METHODS: string;
   VITE_LIFI_INTEGRATOR: string;
   VITE_LIFI_FEE_RATE: string;
+  // Optional network server addresses. Empty means the free public one.
+  VITE_RPC_BASE?: string;
+  VITE_RPC_CELO?: string;
+  VITE_RPC_POLYGON?: string;
+  VITE_RPC_BNB?: string;
+  VITE_RPC_ARBITRUM?: string;
+  VITE_RPC_OPTIMISM?: string;
+  VITE_RPC_ETHEREUM?: string;
 }
 
 declare global {

@@ -1,6 +1,7 @@
+/// <reference types="vite/client" />
 import { memo, useEffect, useMemo, useState } from "react";
 import {
-  PrivyProvider, useCreateWallet, useExportWallet, useImportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
+  PrivyProvider, useCreateWallet, useExportWallet, useFiatOnramp, useImportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
 } from "@privy-io/react-auth";
 import { createWalletClient, custom, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -17,6 +18,7 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
   const { exportWallet } = useExportWallet();
   const { importWallet } = useImportWallet();
   const { createWallet } = useCreateWallet();
+  const { fund } = useFiatOnramp();
   const [selected, setSelected] = useState(() => localStorage.getItem("zuvi-wallet-address"));
   const [removed, setRemoved] = useState(readRemoved);
   useEffect(() => {
@@ -67,6 +69,15 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
       logout: () => void logout(),
       // Private key only: it opens exactly this wallet. A seed phrase can open a different address elsewhere.
       exportKey: () => void exportWallet({ address: need().address, uiOptions: { seedPhraseDisplayMode: "hidden" } }),
+      async buyCrypto({ chainId, asset }) {
+        await fund({
+          source: { defaultAsset: "usd" },
+          destination: { asset, chain: `eip155:${chainId}`, address: need().address },
+          // Test purchases while developing; real money only in the built app.
+          environment: import.meta.env.DEV ? "sandbox" : "production",
+          defaultAmount: "20"
+        });
+      },
       async sendTransaction(tx) {
         const { address: from } = need();
         const { hash } = await sendTransaction(tx, { address: from });
@@ -88,7 +99,7 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
         return createWalletClient({ account: address, chain: getChain(chainId), transport: custom(provider) });
       }
     };
-  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed, referralAddress, createWallet]);
+  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed, referralAddress, createWallet, fund]);
 
   useEffect(() => { onWallet(value); }, [value, onWallet]);
   return null;

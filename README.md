@@ -10,7 +10,7 @@ Users can:
 - Create a wallet with a social login (Google, X, email)
 - Send and receive
 - Swap and bridge
-- Buy and sell crypto (placeholder: how it will work and which provider are not decided)
+- Buy crypto by card (Privy onramp, not yet tested with a real purchase). Selling is not available
 
 It used to be a spot trading app called "Vorqexa Dex". Do not bring back that name,
 price charts, or trading screens.
@@ -40,7 +40,7 @@ price charts, or trading screens.
 - Plain CSS. No Tailwind, no UI library.
 - Privy (`@privy-io/react-auth`): login, embedded EVM wallet, signing
 - LI.FI (`@lifi/sdk` v4, `@lifi/sdk-provider-ethereum`): swaps, bridges, token prices
-- Buy and sell: not decided. `server/fonbnk.ts` is an early trial that the app no longer calls
+- Buy: Privy `useFiatOnramp` (providers set in the Privy dashboard). Sell: not decided. `server/fonbnk.ts` is an early trial that the app no longer calls
 - `viem`: chain reads and encoding. `jose`: server JWTs. `qrcode.react`, `lucide-react`. `jsqr`: QR scanning where the browser has no detector (iPhone).
 - There is no wagmi and no database. Do not add them without a reason the owner accepts.
 
@@ -99,7 +99,7 @@ app/pages/WalletPage.tsx    Balances, send, receive, export key, sign out
 app/pages/TokensPage.tsx    Manage tokens: search and switch assets on or off
 app/utils/token-prefs.ts    Saved token switches (this device only)
 app/pages/SwapPage.tsx      LI.FI quote and swap
-app/pages/BuyPage.tsx       Buy and sell placeholder
+app/pages/BuyPage.tsx       Card purchase of USDC on Base; selling is a placeholder
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/components/AddressChip.tsx  Wallet address with tap to copy
 app/components/ProfileDrawer.tsx    Side panel: header picture or swipe right from the left side
@@ -172,8 +172,7 @@ If the user has no fee coin, `GasHelp` offers to copy the address so they can re
 The row under the button opens Settings: slippage (Smart or custom up to 5%) and receiving address.
 A custom receiving address is shown on the Swap screen and applies to the current wallet only.
 
-**Buy/Sell.** `/buy` is a "Coming soon" placeholder. The owner has not decided how it will work or
-which provider to use. Do not add or claim a provider, country or payment method without asking.
+**Buy/Sell.** `/buy` opens Privy's card onramp for USDC on Base (`buyCrypto` in the wallet context). The dev server uses the provider sandbox; the built app uses real money. Selling is a "Coming soon" note.
 
 **Transaction history (in progress).** The wallet will show EVM activity for the connected
 address across the supported networks. The server-side history endpoint will verify the

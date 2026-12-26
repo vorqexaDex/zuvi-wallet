@@ -20,6 +20,8 @@ export interface Wallet {
   /** A second wallet that only receives referral earnings. Not listed in `addresses`. */
   referralAddress?: Address;
   createReferralWallet(): Promise<void>;
+  /** Opens Privy's card purchase window. The coin is delivered to the selected wallet. */
+  buyCrypto(to: { chainId: number; asset: string }): Promise<void>;
   sendFromReferral(tx: { chainId: number; to: Address; value?: bigint; data?: Hex }): Promise<Hex>;
 }
 
@@ -29,7 +31,7 @@ export const unconfiguredWallet: Wallet = {
   configured: false, ready: true, authenticated: false, addresses: [], removeWallet: () => {},
   login: () => {}, logout: () => {}, exportKey: () => {}, selectAddress: () => {}, importKey: unavailable,
   sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null,
-  createReferralWallet: unavailable, sendFromReferral: unavailable
+  createReferralWallet: unavailable, buyCrypto: unavailable, sendFromReferral: unavailable
 };
 
 export const WalletContext = createContext<Wallet>(unconfiguredWallet);

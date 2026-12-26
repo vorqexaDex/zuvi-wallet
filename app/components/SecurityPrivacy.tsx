@@ -15,6 +15,7 @@ const SECTIONS: [string, string[]][] = [
     "You control your wallet. Sign-in and keys are handled by Privy. Zuvi's servers do not store your private key.",
     "Exporting your private key happens inside Privy's window. An imported key is handed to Privy.",
     "Privy asks you to confirm transactions before they are signed.",
+    "If you buy crypto by card, your payment and identity details go to the payment provider, not to Zuvi.",
     "No app or device is completely secure, so we cannot promise your funds will never be at risk."
   ]],
   ["What we keep", [

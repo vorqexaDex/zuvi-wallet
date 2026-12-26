@@ -35,7 +35,7 @@ export function TermsOfUse() {
       fee > 0
         ? `Zuvi charges a service fee of ${+(fee * 100).toFixed(2)}% on swaps and bridges. It comes on top of network and provider fees. We may change it and will update these terms.`
         : "Zuvi currently charges no service fee on swaps and bridges. Network and provider fees still apply.",
-      "Zuvi does not currently offer buying or selling crypto for cash."
+      "Card purchases of crypto are made through independent payment providers, opened through Privy. Their prices, fees, identity checks and terms apply. Zuvi does not currently offer selling crypto for cash."
     ]],
     ["Risks", [
       "Crypto prices can change fast and you can lose everything. Smart contracts and bridges can fail or be attacked. Fake tokens and scam websites exist. Stablecoins can lose their value.",

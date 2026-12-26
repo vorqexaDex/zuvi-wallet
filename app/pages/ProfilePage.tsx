@@ -1,13 +1,14 @@
 import { Toast, type ToastState } from "../components/Toast";
 import { useState, type ChangeEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Download, Headphones, Info, KeyRound, Pencil, Settings2, ShieldCheck, Tag, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Headphones, KeyRound, Pencil, Settings2, ShieldCheck, Tag, Trash2 } from "lucide-react";
 import { useWallet } from "../wallet/context";
 import { usePortfolio } from "../wallet/usePortfolio";
 import { Avatar } from "../components/Avatar";
 import { AddressChip } from "../components/AddressChip";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { Sheet } from "../components/Sheet";
+import { TermsOfUse } from "../components/TermsOfUse";
 import { ImportSheet } from "../components/ImportSheet";
 import { RemoveSheet } from "../components/RemoveSheet";
 import { saveProfile, shrinkPhoto, type Profile } from "../utils/profile";
@@ -18,7 +19,7 @@ const menu = [
   { to: "manage", label: "Manage account", Icon: Settings2 },
   { to: "security", label: "Security and privacy", Icon: ShieldCheck },
   { to: "support", label: "Support", Icon: Headphones },
-  { to: "about", label: "About Zuvi", Icon: Info }
+  { to: "terms", label: "Terms of Use", Icon: FileText }
 ];
 
 export function ProfilePage() {
@@ -50,7 +51,7 @@ export function ProfilePage() {
     <section className="screen">
       <Link to="/profile" className="history-back"><ChevronLeft size={15} />Profile</Link>
       <h1>{title}</h1>
-      {section === "manage" ? <ManageAccount /> : <div className="empty-state">Coming soon.</div>}
+      {section === "manage" ? <ManageAccount /> : section === "terms" ? <TermsOfUse /> : <div className="empty-state">Coming soon.</div>}
     </section>
   );
 }

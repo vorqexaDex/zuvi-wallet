@@ -80,6 +80,10 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 
 Copy `.env.example` to start. History needs `ETHERSCAN_API_KEY` and `PRIVY_APP_ID`. Never put `ETHERSCAN_API_KEY` or `TATUM_API_KEY` in `public/config.js` or a `VITE_` variable.
 
+**Sync (server only so far).** `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
+settings and pictures in Supabase. It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `PRIVY_APP_ID`;
+run `supabase/setup.sql` once. The secret key gives full database access: server only, never `VITE_`.
+
 ## 7. File map
 ```
 index.html                  Page shell; loads config.js before the app

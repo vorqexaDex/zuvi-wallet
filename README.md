@@ -3,14 +3,14 @@
 Read this whole file before changing anything. It assumes you know nothing about the project.
 
 ## 1. What this is
-A mobile-first, responsive crypto **wallet** web app for West Africa, Nigeria first.
+A mobile-first, responsive non-custodial crypto **wallet** web app for users worldwide.
 It is **not** a DEX or trading app.
 
 Users can:
 - Create a wallet with a social login (Google, X, email)
 - Send and receive
 - Swap and bridge
-- Buy and sell crypto with local money
+- Buy and sell crypto (placeholder: how it will work and which provider are not decided)
 
 It used to be a spot trading app called "Vorqexa Dex". Do not bring back that name,
 price charts, or trading screens.
@@ -33,13 +33,14 @@ price charts, or trading screens.
    including decimals (BNB Chain USDT and USDC use 18, the others here use 6).
 8. Ask the owner before changing the fee, supported chains, countries, providers, or brand.
 9. Ask before adding a dependency.
+10. Zuvi is a global product. Do not describe or design it as built for one country or region.
 
 ## 4. Tech stack
 - React 18, TypeScript (strict), Vite 6, React Router
 - Plain CSS. No Tailwind, no UI library.
 - Privy (`@privy-io/react-auth`): login, embedded EVM wallet, signing
 - LI.FI (`@lifi/sdk` v4, `@lifi/sdk-provider-ethereum`): swaps, bridges, token prices
-- Fonbnk hosted widget: buy and sell
+- Buy and sell: not decided. `server/fonbnk.ts` is an early trial that the app no longer calls
 - `viem`: chain reads and encoding. `jose`: server JWTs. `qrcode.react`, `lucide-react`. `jsqr`: QR scanning where the browser has no detector (iPhone).
 - There is no wagmi and no database. Do not add them without a reason the owner accepts.
 
@@ -98,7 +99,7 @@ app/pages/WalletPage.tsx    Balances, send, receive, export key, sign out
 app/pages/TokensPage.tsx    Manage tokens: search and switch assets on or off
 app/utils/token-prefs.ts    Saved token switches (this device only)
 app/pages/SwapPage.tsx      LI.FI quote and swap
-app/pages/BuyPage.tsx       Buy and sell form
+app/pages/BuyPage.tsx       Buy and sell placeholder
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/components/AddressChip.tsx  Wallet address with tap to copy
 app/components/RemoveSheet.tsx  Warning and confirmation before removing a wallet
@@ -145,7 +146,7 @@ phrase back on: other wallets can open a different address from it.
 
 **Send.** `SendSheet` checks the address, amount, balance and gas, calls `wallet.sendTransaction`,
 then waits for the receipt.
-If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy the address on other networks.
+If the user has no fee coin, `GasHelp` offers to copy the address so they can receive some.
 
 **Swap.** A quote is requested 600ms after input stops and refreshed every 60s. It is tied to a
 `key` of address, tokens and amount, so an old quote cannot be executed for new input. Keep this.
@@ -153,10 +154,8 @@ If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy t
 The row under the button opens Settings: slippage (Smart or custom up to 5%) and receiving address.
 A custom receiving address is shown on the Swap screen and applies to the current wallet only.
 
-**Buy/Sell.** `BuyPage` posts to `/api/fonbnk-url` with the Privy access token. The server verifies
-it, checks the input against its allow-lists, and returns a signed Fonbnk link. The wallet address
-is locked into buy links. For sells, the user copies Fonbnk's deposit address and uses Send.
-The blank tab is opened before the request on purpose, or mobile browsers block it.
+**Buy/Sell.** `/buy` is a "Coming soon" placeholder. The owner has not decided how it will work or
+which provider to use. Do not add or claim a provider, country or payment method without asking.
 
 **Transaction history (in progress).** The wallet will show EVM activity for the connected
 address across the supported networks. The server-side history endpoint will verify the
@@ -164,13 +163,6 @@ Privy access token and use Etherscan API V2 to retrieve native transactions and 
 transfers. The API key must remain server-side. Chain availability and request limits depend
 on the Etherscan plan. Until in-app history is implemented, users can view activity through
 the relevant block explorer.
-
-| Country | Method |
-| --- | --- |
-| Nigeria (NG) | Bank transfer (buying needs BVN) |
-| Ghana, Senegal, Côte d'Ivoire, Benin | Mobile money |
-
-Assets offered: USDT on Celo, USDC on Base, CELO (for fees).
 
 Networks: Base (default), Celo, Polygon, BNB Chain, Arbitrum, Optimism, Ethereum.
 EVM only. No Tron, Solana or Bitcoin.
@@ -180,9 +172,6 @@ EVM only. No Tron, Solana or Bitcoin.
 `TOKENS[0]` and `TOKENS[1]` are screen defaults.
 
 **Add a chain:** add it to `CHAINS` and add its tokens to `TOKENS`. Confirm Privy and LI.FI support it.
-
-**Add a buy/sell country or asset:** change BOTH `app/pages/BuyPage.tsx` and `server/fonbnk.ts`.
-IDs must match. Confirm support in Fonbnk's docs first.
 
 **Add a page:** create it in `app/pages/`, add the route in `App.tsx` and the menu item in `AppShell.tsx`.
 
@@ -195,21 +184,20 @@ IDs must match. Confirm support in Fonbnk's docs first.
 
 ## 11. Deploy
 Vercel works as is: set the server variables in project settings.
-On another host, route `POST /api/fonbnk-url` to `handleFonbnk` in `server/fonbnk.ts` and
+On another host, route
 `POST /api/history` to `handleHistory` in `server/history.ts`.
-Static-only hosting runs everything except buy/sell and history.
+Static-only hosting runs everything except history and sync.
 
 ## 12. Open items
 - [ ] Privy app ID, login methods and allowed origins
-- [ ] Verified Fonbnk merchant account, sandbox test, then production
-- [ ] Confirm each country and asset pair is available on Fonbnk
+- [ ] Decide how buy and sell will work and which provider to use
 - [ ] Register the LI.FI integrator and fee wallet
 - [ ] Private RPC endpoints (public ones are rate limited)
 - [ ] Gas help: users need each chain's native coin (consider Privy gas sponsorship)
 - [ ] Rate limiting on the server endpoint
 - [ ] In-app EVM transaction history using Etherscan API V2 (today it links to the block explorer)
 - [ ] Verify Etherscan API plan access and rate limits for all seven supported networks
-- [ ] Naira values in the wallet (today USD)
+- [ ] Values in the user's local currency (today USD)
 - [ ] Smaller JavaScript bundle (build warns about large chunks)
 - [ ] Automated tests
 

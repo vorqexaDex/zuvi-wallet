@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { Spinner } from "./Spinner";
 import { useEffect, useRef, useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress } from "viem";
@@ -192,31 +194,15 @@ export function SendSheet({ balances, extraTokens, initial, onClose, onSent }:
           Scan QR
         </button>
       </div>
-      {scanOpen && (
-        <div className="qr-scanner">
-          <div className="qr-scanner-heading">
-            <div>
-              <strong>Scan recipient QR</strong>
-              <span>Position the QR code inside the frame</span>
-            </div>
-            <button type="button" className="qr-scanner-close" aria-label="Close scanner"
-              onClick={() => setScanOpen(false)}>×</button>
-          </div>
-          <div className="qr-camera-frame">
-            <video ref={videoRef} className="qr-scanner-video" playsInline muted />
-            <div className="qr-scan-guide" aria-hidden="true">
-              <i className="corner top-left" />
-              <i className="corner top-right" />
-              <i className="corner bottom-left" />
-              <i className="corner bottom-right" />
-            </div>
-          </div>
-          <p className="qr-scanner-hint">Your camera scans the recipient's wallet address automatically.</p>
-          {scanError && <p className="error">{scanError}</p>}
-          <button type="button" className="secondary-button" onClick={() => setScanOpen(false)}>
-            Close scanner
-          </button>
-        </div>
+      {/* Drawn over the whole screen, outside the Send card. */}
+      {scanOpen && createPortal(
+        <div className="qr-scanner" role="dialog" aria-label="Scan QR code">
+          <video ref={videoRef} className="qr-scanner-video" playsInline muted />
+          <div className="qr-scan-guide" aria-hidden="true" />
+          <button type="button" className="qr-scanner-close" aria-label="Close scanner" onClick={() => setScanOpen(false)}><X size={22} /></button>
+          {scanError && <p className="qr-scanner-error" role="alert">{scanError}</p>}
+        </div>,
+        document.body
       )}
       {!scanOpen && scanError && <p className="error">{scanError}</p>}
       <label className="field" htmlFor="send-amount">Amount

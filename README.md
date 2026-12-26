@@ -116,7 +116,7 @@ vercel.json                 Sends page routes to index.html
 ```
 
 ## 8. How it works
-Routes: `/wallet`, `/tokens`, `/swap`, `/buy`. Anything else redirects to `/wallet`.
+Routes: `/wallet`, `/tokens`, `/swap`, `/buy`, `/history`, `/profile`. Anything else redirects to `/wallet`.
 
 **Wallet.** Screens use `useWallet()` only. Do not call Privy hooks in pages or components:
 they crash when Privy is not configured. Add new wallet actions to `context.ts` (both the
@@ -128,6 +128,9 @@ expand, down to close. It is non-modal for the same reason as `Sheet`.
 **Manage tokens.** `/tokens` (the + on Assets) lists the built-in tokens and LI.FI verified tokens.
 Both this list and Assets put the biggest USD holding first.
 A switch only changes what Assets lists. The total balance and Send still include everything held.
+
+**Profile.** `/profile` holds Manage app (import, export, remove, restore), the wallet name and picture
+(saved on this device only), and placeholder pages for security, support and about.
 
 **Remove wallet.** Hides a wallet on this device only, and can be restored. Privy does not delete
 embedded wallets, so never word this as permanent deletion. The last wallet cannot be removed.

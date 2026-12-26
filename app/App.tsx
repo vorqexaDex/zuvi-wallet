@@ -10,6 +10,8 @@ const SwapPage = lazy(() => import("./pages/SwapPage").then((m) => ({ default: m
 const TokensPage = lazy(() => import("./pages/TokensPage").then((m) => ({ default: m.TokensPage })));
 const BuyPage = lazy(() => import("./pages/BuyPage").then((m) => ({ default: m.BuyPage })));
 
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+
 function initialDark() {
   try {
     const saved = localStorage.getItem("zuvi-theme");
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/tokens" element={page("tokens", <TokensPage />)} />
           <Route path="/swap" element={page("swap", <SwapPage />)} />
           <Route path="/buy" element={page("buy", <BuyPage />)} />
+          <Route path="/profile/:section?" element={page("profile", <ProfilePage />)} />
           <Route path="*" element={<Navigate to="/wallet" replace />} />
         </Route>
       </Routes>

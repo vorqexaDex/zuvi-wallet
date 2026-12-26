@@ -133,7 +133,7 @@ expand, down to close. It is non-modal for the same reason as `Sheet`.
 Both this list and Assets put the biggest USD holding first.
 A switch only changes what Assets lists. The total balance and Send still include everything held.
 
-**Profile.** `/profile` holds Manage app (import, export, remove, restore), the wallet name and picture
+**Profile.** `/profile` holds Manage account (picture, wallet name, import, export, remove, restore)
 (synced between devices), and placeholder pages for security, support and about.
 
 **Remove wallet.** Hides a wallet on this device only, and can be restored. Privy does not delete

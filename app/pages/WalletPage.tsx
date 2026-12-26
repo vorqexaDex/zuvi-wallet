@@ -87,7 +87,7 @@ export function WalletPage() {
         </div>
         {(failed.length > 0 || evmFailed.length > 0) && <p className="note">Some balances may be out of date. Tap refresh.</p>}
         {visible.length === 0
-          ? <div className="empty-state">{loading ? <Spinner label="Loading balances" /> : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</>}</div>
+          ? <div className="empty-state">{loading ? <Spinner label="Loading balances" /> : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} Receive crypto to get started.</>}</>}</div>
           : <ul className="token-list">{visible.map((t) => (
               <li key={tokenKey(t)}>
                 <Link to={`/wallet/${tokenKey(t)}`}>

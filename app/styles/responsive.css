@@ -35,6 +35,12 @@
   .nav-item{padding:14px 18px;font-size:14px}
   .screen:has(.wallet-main){max-width:none}
   .screen:has(.wallet-side){display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;align-items:start}
+  /* Transactions sits under the action buttons, the same width as them. */
+  .screen:has(.wallet-side){grid-template-rows:auto 1fr;row-gap:0}
+  .wallet-side{grid-column:2;grid-row:1/span 2}
+  .wallet-main .asset-actions{margin-bottom:0}
+  .history-tab{grid-column:1;grid-row:2;align-self:start;width:100%;margin-top:14px;padding:18px 20px;border-radius:16px;font-size:14px}
+  .history-tab span{margin-left:auto}
 }
 
 /* Phones held sideways */

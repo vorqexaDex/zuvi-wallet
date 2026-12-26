@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { handleFonbnk, type Env } from "./server/fonbnk";
 import { handleHistory } from "./server/history";
 import { handleProfile } from "./server/profile";
@@ -51,4 +52,4 @@ function fonbnkDevApi(env: Env): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({ plugins: [react(), fonbnkDevApi(loadEnv(mode, process.cwd(), ""))] }));
+export default defineConfig(({ mode }) => ({ plugins: [react(), nodePolyfills({ include: ["buffer", "crypto", "stream", "util"] }), fonbnkDevApi(loadEnv(mode, process.cwd(), ""))] }));

@@ -6,13 +6,14 @@ import { Avatar } from "../components/Avatar";
 import { useProfile } from "../wallet/useProfile";
 import { pushPrefs, syncProfiles } from "../utils/sync";
 import { LOCAL_CHANGE } from "../utils/pending";
-import { ArrowLeftRight, Banknote, Moon, Sun, UserRound, Wallet as WalletIcon } from "lucide-react";
+import { ArrowLeftRight, Banknote, CandlestickChart, Moon, Sun, UserRound, Wallet as WalletIcon } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useWallet } from "../wallet/context";
 
 const nav = [
   { to: "/wallet", label: "Wallet", Icon: WalletIcon },
   { to: "/swap", label: "Swap", Icon: ArrowLeftRight },
+  { to: "/trade", label: "Trade", Icon: CandlestickChart },
   { to: "/buy", label: "Buy", Icon: Banknote },
   { to: "/profile", label: "Profile", Icon: UserRound }
 ];

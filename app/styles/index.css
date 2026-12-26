@@ -727,3 +727,4 @@ button .spinner,.toast .spinner{margin:0 auto;width:18px;height:18px}
 .referral-code{display:block;text-align:center;font-size:28px;letter-spacing:.14em;margin:8px 0;user-select:all}
 .referral-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .referral-head .balance-chip{background:rgba(255,255,255,.16);color:#fff}
+@media (max-width:420px){.bottom-nav .nav-item{flex-direction:column;gap:3px;padding:8px 10px;font-size:11px}}

@@ -16,6 +16,13 @@
   "dependencies": {
     "@lifi/sdk": "^4.17.0",
     "@lifi/sdk-provider-ethereum": "^4.6.0",
+    "@orderly.network/hooks": "^3.4.2",
+    "@orderly.network/markets": "^3.4.2",
+    "@orderly.network/portfolio": "^3.4.2",
+    "@orderly.network/react-app": "^3.4.2",
+    "@orderly.network/trading": "^3.4.2",
+    "@orderly.network/types": "^3.4.2",
+    "@orderly.network/ui": "^3.4.2",
     "@privy-io/react-auth": "^3.54.0",
     "jose": "^6.3.1",
     "jsqr": "^1.4.0",
@@ -32,6 +39,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
-    "vite": "^6.0.1"
+    "vite": "^6.0.1",
+    "vite-plugin-node-polyfills": "^0.24.0"
   }
 }

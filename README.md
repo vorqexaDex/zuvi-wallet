@@ -4,7 +4,8 @@ Read this whole file before changing anything. It assumes you know nothing about
 
 ## 1. What this is
 A mobile-first, responsive non-custodial crypto **wallet** web app for users worldwide.
-It is **not** a DEX or trading app.
+It also has a Trade page (`app/trade/`): Orderly perpetual futures with trading, portfolio and markets,
+using the same Privy wallet (broker ID `vorqexa`, chains Base, Arbitrum, Optimism, Ethereum).
 
 Users can:
 - Create a wallet with a social login (Google, X, email)
@@ -12,8 +13,8 @@ Users can:
 - Swap and bridge
 - Buy crypto by card (Privy onramp, not yet tested with a real purchase). Selling is not available
 
-It used to be a spot trading app called "Vorqexa Dex". Do not bring back that name,
-price charts, or trading screens.
+It used to be a spot trading app called "Vorqexa Dex". Do not bring back that name.
+Keep trading screens inside `app/trade/`.
 
 ## 2. Status (22 December 2026)
 - Type-check and production build passed.

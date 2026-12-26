@@ -491,104 +491,32 @@ body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}
   display: none;
 }
 
-/* Compact side-by-side swap asset and amount fields */
-.swap-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.swap-entry {
-  min-width: 0;
-}
-
-.swap-entry .field {
-  margin: 0 0 10px;
-}
-
-.swap-entry-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.swap-entry-row .swap-token-trigger {
-  width: fit-content;
-  max-width: 55%;
-  flex: 0 1 auto;
-  gap: 8px;
-  padding: 8px;
-}
-
-.swap-entry-row .swap-token-trigger .token-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.swap-entry-row .swap-token-current {
-  flex: 0 1 auto;
-  overflow: hidden;
-}
-
-.swap-entry-row .swap-token-current strong,
-.swap-entry-row .swap-token-current small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.swap-entry-row .swap-token-chevron {
-  width: 15px;
-}
-
-.swap-entry-row .swap-entry-amount {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  margin: 0;
-  padding: 8px 2px;
-  font-size: clamp(19px, 5vw, 27px);
-  text-align: right;
-}
-
-.swap-card .flip-button {
-  margin: 12px auto;
-  z-index: 1;
-}
-
-@media (max-width: 360px) {
-  .swap-entry-row .swap-token-trigger {
-    max-width: 58%;
-    gap: 6px;
-    padding: 7px;
-  }
-
-  .swap-entry-row .swap-token-trigger .token-icon {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-
-/* Swap quote summary card */
-.swap-summary {
-  margin-top: 16px;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-
-.swap-summary h3 {
-  margin: 0 0 14px;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.swap-summary .details {
-  margin: 0;
-}
+/* Swap screen */
+.swap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.swap-header h1{margin:0}
+.swap-box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px}
+.swap-box-row{display:flex;align-items:center;gap:10px}
+.swap-amount{flex:1;min-width:0;width:0;border:0;background:none;padding:0;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;text-overflow:ellipsis;border-radius:10px}
+.swap-box .swap-token-trigger{flex:0 0 auto;width:auto;max-width:55%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;gap:8px}
+.swap-box .swap-token-current{min-width:0;text-align:left}
+.swap-box .swap-token-current strong,.swap-box .swap-token-current small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swap-box-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:14px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.swap-box-meta em{font-style:normal;text-decoration:underline dotted}
+.swap-box-meta .swap-short{color:var(--error)}
+.swap-rate{display:flex;align-items:center;gap:6px;width:100%;margin-top:14px;padding:12px 0 0;border:0;border-top:1px solid var(--line);background:none;font-size:12px;color:var(--muted)}
+.swap-flip{display:grid;place-items:center;position:relative;z-index:1;width:44px;height:44px;margin:-16px auto;border-radius:50%;border:5px solid var(--bg);background:var(--surface);padding:0}
+.swap-cta{margin-top:20px;border-radius:999px}
+.swap-route{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;width:100%;margin-top:14px;padding:8px;border:0;background:none;font-size:13px;color:var(--muted)}
+.swap-route strong{color:var(--text)}
+.swap-route b{font-size:11px;color:var(--accent-text);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.swap-group{background:var(--surface);border-radius:18px;margin-top:12px;padding:4px 16px}
+.swap-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 0;border:0;background:none;text-align:left;font-size:13px}
+.swap-row span{color:var(--muted)}
+.swap-row strong{display:flex;align-items:center;gap:4px;text-align:right;overflow-wrap:anywhere;min-width:0}
+.swap-option{display:flex;flex-direction:column;gap:6px;width:100%;margin:10px 0;padding:16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);font-size:13px}
+.swap-option span{color:var(--muted);font-size:12px;line-height:1.5}
+.swap-option[aria-pressed="true"]{border-color:var(--accent-text)}
+.swap-back{margin:0 0 8px}
 
 /* Wallet transaction history entry */
 .history-tab {

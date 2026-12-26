@@ -1,17 +1,40 @@
-import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { erc20Abi, formatUnits } from "viem";
-import { ArrowDownUp } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { erc20Abi, formatUnits, type Address } from "viem";
+import { ArrowDownUp, ArrowLeftRight, ChevronRight, History, SlidersHorizontal } from "lucide-react";
 import { convertQuoteToRoute, executeRoute, getQuote, type LiFiStep, type RouteExtended } from "@lifi/sdk";
 import { EthereumProvider } from "@lifi/sdk-provider-ethereum";
 import { useWallet } from "../wallet/context";
 import { useBalances } from "../wallet/useBalances";
 import { TokenSelect } from "../components/TokenSelect";
+import { SwapSettings } from "../components/SwapSettings";
+import { ReceiveSheet } from "../components/ReceiveSheet";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { GasHelp } from "../components/GasHelp";
 import { CHAINS, NATIVE, TOKENS, getChain, publicClient, tokenKey, type Token } from "../utils/chains";
-import { allTokens, lifi } from "../utils/lifi";
+import { allTokens, getPrices, lifi } from "../utils/lifi";
 import { errorMessage, pretty, toUnits } from "../utils/amount";
+
+// useBalances only reads built-in coins, so read any other token here.
+function useTokenBalance(token: Token, address: Address | undefined, balances: Record<string, bigint>, reload: number) {
+  const builtIn = TOKENS.some((t) => tokenKey(t) === tokenKey(token));
+  const key = `${address}|${tokenKey(token)}`;
+  const [other, setOther] = useState<{ key: string; value: bigint }>();
+
+  useEffect(() => {
+    if (!address || builtIn) return;
+    let active = true;
+    publicClient(token.chainId)
+      .readContract({ address: token.address, abi: erc20Abi, functionName: "balanceOf", args: [address] })
+      .then((value) => { if (active) setOther({ key, value }); })
+      .catch(() => { if (active) setOther(undefined); }); // shows "--"
+    return () => { active = false; };
+  }, [key, builtIn, reload]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!address) return undefined;
+  if (builtIn) return balances[tokenKey(token)];
+  return other?.key === key ? other.value : undefined;
+}
 
 export function SwapPage() {
   const location = useLocation();
@@ -26,6 +49,20 @@ export function SwapPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; link?: string; error?: boolean }>();
   const [attempt, setAttempt] = useState(0);
+  const [slippage, setSlippage] = useState<number>();
+  const [customRecipient, setRecipient] = useState<{ owner: Address; to: Address }>();
+  const [sheet, setSheet] = useState<"settings" | "receive">();
+  const [inverted, setInverted] = useState(false);
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const closeSheet = useCallback(() => setSheet(undefined), []);
+  // A custom receiving address never carries over to another wallet.
+  const recipient = customRecipient && customRecipient.owner === address ? customRecipient.to : undefined;
+
+  useEffect(() => {
+    let active = true;
+    getPrices([from, to]).then((p) => { if (active) setPrices(p); }).catch(() => { /* values show "--" */ });
+    return () => { active = false; };
+  }, [from, to]);
   const [supportedTokens, setSupportedTokens] = useState<Token[]>(TOKENS);
   const [tokensLoading, setTokensLoading] = useState(true);
   const [tokensError, setTokensError] = useState(false);
@@ -82,28 +119,12 @@ export function SwapPage() {
   }, []);
 
   const units = toUnits(amount, from.decimals);
-  // useBalances only reads built-in coins, so read any other "From" token here.
-  const builtIn = TOKENS.some((token) => tokenKey(token) === tokenKey(from));
-  const balanceKey = `${address}|${tokenKey(from)}`;
-  const [other, setOther] = useState<{ key: string; value: bigint }>();
   const [balanceRead, setBalanceRead] = useState(0);
-
-  useEffect(() => {
-    if (!address || builtIn) return;
-    let active = true;
-    publicClient(from.chainId)
-      .readContract({ address: from.address, abi: erc20Abi, functionName: "balanceOf", args: [address] })
-      .then((value) => { if (active) setOther({ key: balanceKey, value }); })
-      .catch(() => { if (active) setOther(undefined); }); // shows "--"
-    return () => { active = false; };
-  }, [balanceKey, builtIn, balanceRead]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const balance = !address ? undefined :
-    builtIn ? balances[tokenKey(from)] :
-    other?.key === balanceKey ? other.value : undefined;
+  const balance = useTokenBalance(from, address, balances, balanceRead);
+  const toBalance = useTokenBalance(to, address, balances, balanceRead);
   const gas = address ? balances[`${from.chainId}:${NATIVE}`] : undefined;
   const same = tokenKey(from) === tokenKey(to);
-  const key = `${address}|${tokenKey(from)}|${tokenKey(to)}|${units}`;
+  const key = `${address}|${tokenKey(from)}|${tokenKey(to)}|${units}|${slippage}|${recipient}`;
   const step = quote?.key === key ? quote.step : undefined;
 
   useEffect(() => {
@@ -115,7 +136,9 @@ export function SwapPage() {
       try {
         const result = await getQuote(lifi, {
           fromAddress: address, fromChain: from.chainId, toChain: to.chainId,
-          fromToken: from.address, toToken: to.address, fromAmount: units.toString()
+          fromToken: from.address, toToken: to.address, fromAmount: units.toString(),
+          ...(slippage !== undefined ? { slippage: slippage / 100 } : {}),
+          ...(recipient ? { toAddress: recipient } : {})
         }, { signal: controller.signal });
         if (!controller.signal.aborted) { setQuote({ key, step: result }); setStatus(undefined); }
       } catch (error) {
@@ -125,7 +148,7 @@ export function SwapPage() {
       }
     }, 600);
     return () => { clearTimeout(timer); controller.abort(); };
-    // `key` covers address, tokens and amount.
+    // `key` covers address, tokens, amount, slippage and recipient.
   }, [key, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Quotes go stale: fetch a fresh one every 60 seconds while idle.
@@ -211,81 +234,98 @@ export function SwapPage() {
       ].reduce((sum, item) => sum + Number(item.amountUSD ?? 0), 0)
     : undefined;
 
+  const insufficient = units !== undefined && units !== null && balance !== undefined && units > balance;
+  const usd = (token: Token, value: bigint | null | undefined) => {
+    const price = prices[tokenKey(token)];
+    return value && price !== undefined ? Number(formatUnits(value, token.decimals)) * price : value ? undefined : 0;
+  };
+  const fromUsd = step?.estimate.fromAmountUSD ? Number(step.estimate.fromAmountUSD) : usd(from, units);
+  const toUnitsOut = step ? BigInt(step.estimate.toAmount) : undefined;
+  const toUsd = step?.estimate.toAmountUSD ? Number(step.estimate.toAmountUSD) : usd(to, toUnitsOut);
+  const impact = step && fromUsd && toUsd ? (toUsd / fromUsd - 1) * 100 : undefined;
+  const money = (value: number | undefined) => value === undefined ? "$--" : `$${value.toFixed(2)}`;
+  const applied = step?.action.slippage === undefined ? undefined : Number((step.action.slippage * 100).toFixed(2));
+  // Price of one unit of the other token, in exact base units.
+  const [base, quoteToken] = inverted ? [from, to] : [to, from];
+  const baseAmount = inverted ? units : toUnitsOut;
+  const quoteAmount = inverted ? toUnitsOut : units;
+  const rate = step && baseAmount && quoteAmount ? quoteAmount * 10n ** BigInt(base.decimals) / baseAmount : undefined;
+
   return (
-    <section className="screen">
-      <h1>Swap</h1>
+    <section className="screen swap-screen">
+      <header className="swap-header">
+        <h1>Swap</h1>
+        <Link to="/history" className="icon-button" aria-label="Transaction history"><History size={17} /></Link>
+      </header>
       {tokensLoading && <p className="note">Loading supported swap assets…</p>}
       {tokensError && <p className="note">Some LI.FI assets could not be loaded. Showing the built-in assets instead.</p>}
-      <div className="card swap-card">
-        <section className="swap-entry">
-          <div className="field">
-            From
-            <span>Balance {balance === undefined ? "--" : pretty(balance, from.decimals)}
-              <button type="button" className="link" disabled={!balance || busy || maxing} onClick={fillMax}>Max</button>
-            </span>
-          </div>
-          <div className="swap-entry-row">
-            <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />
-            <input
-              className="amount swap-entry-amount"
-              inputMode="decimal"
-              placeholder="0.0"
-              aria-label="Amount to swap"
-              value={amount}
-              disabled={busy}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </div>
-        </section>
 
-        <button type="button" className="flip-button" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}>
-          <ArrowDownUp size={18} />
-        </button>
-
-        <section className="swap-entry">
-          <div className="field">To (estimate)</div>
-          <div className="swap-entry-row">
-            <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} tokens={supportedTokens} />
-            <input
-              className="amount swap-entry-amount"
-              readOnly
-              placeholder={quoting ? "…" : "0.0"}
-              aria-label="Estimated output"
-              value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""}
-            />
-          </div>
-        </section>
+      <div className="swap-box">
+        <div className="swap-box-row">
+          <input className="swap-amount" inputMode="decimal" placeholder="0" aria-label="Amount to swap"
+            value={amount} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+          <TokenSelect label="From" value={from} onChange={setFrom} disabled={busy} tokens={supportedTokens} />
+        </div>
+        <div className="swap-box-meta">
+          <span>{money(fromUsd)}</span>
+          <span className={insufficient ? "swap-short" : ""}>
+            {balance === undefined ? "--" : pretty(balance, from.decimals)} {from.symbol}
+            <button type="button" className="link" disabled={!balance || busy || maxing} onClick={fillMax}>Max</button>
+          </span>
+        </div>
       </div>
 
-      {step && (
-        <div className="card swap-summary">
-          <h3>Swap details</h3>
-          <dl className="details">
-            <div>
-              <dt>Minimum received</dt>
-              <dd>{pretty(BigInt(step.estimate.toAmountMin), to.decimals)} {to.symbol}</dd>
-            </div>
-            <div>
-              <dt>Total fees (estimate)</dt>
-              <dd>{totalFeesUsd === undefined ? "--" : `$${totalFeesUsd.toFixed(2)}`}</dd>
-            </div>
-            <div>
-              <dt>Route</dt>
-              <dd>{step.toolDetails.name}</dd>
-            </div>
-          </dl>
+      <button type="button" className="swap-flip" aria-label="Flip assets" disabled={busy} onClick={() => { setFrom(to); setTo(from); setAmount(""); }}>
+        <ArrowDownUp size={18} />
+      </button>
+
+      <div className="swap-box">
+        <div className="swap-box-row">
+          <input className="swap-amount" readOnly placeholder={quoting ? "…" : "0"} aria-label="Estimated output"
+            value={step ? pretty(BigInt(step.estimate.toAmount), to.decimals) : ""} />
+          <TokenSelect label="To" value={to} onChange={setTo} disabled={busy} tokens={supportedTokens} />
         </div>
-      )}
-      {problem && <p className="error">{problem}</p>}
+        <div className="swap-box-meta">
+          <span>{money(toUsd)} {impact === undefined ? "Price impact" : <em title="Price impact">{impact > 0 ? "+" : ""}{impact.toFixed(2)}%</em>}</span>
+          <span>{toBalance === undefined ? "--" : pretty(toBalance, to.decimals)} {to.symbol}</span>
+        </div>
+        {rate !== undefined && (
+          <button type="button" className="swap-rate" onClick={() => setInverted((v) => !v)}>
+            1 {base.symbol} ≈ {pretty(rate, quoteToken.decimals)} {quoteToken.symbol}<ArrowLeftRight size={13} />
+          </button>
+        )}
+      </div>
+
+      {problem && !insufficient && <p className="error">{problem}</p>}
+      {recipient && <p className="error">Sending to another address: {recipient}</p>}
       {gas === 0n && <GasHelp key={from.chainId} chainId={from.chainId} />}
-      {!address ? <ConnectButton label="Create wallet" /> :
-        <button type="button" className="primary-button" disabled={!step || Boolean(problem) || busy} onClick={swap}>
-          {busy ? "Swapping…" : quoting ? "Getting best rate…" : "Swap"}
+      {!address ? <ConnectButton label="Create wallet" /> : insufficient && !busy ?
+        <button type="button" className="primary-button swap-cta" onClick={() => setSheet("receive")}>Deposit now</button> :
+        <button type="button" className="primary-button swap-cta" disabled={!step || Boolean(problem) || busy} onClick={swap}>
+          {busy ? "Swapping…" : quoting ? "Getting best rate…" : "Trade"}
         </button>}
+
+      <button type="button" className="swap-route" disabled={busy} onClick={() => setSheet("settings")}>
+        <SlidersHorizontal size={15} />
+        <span>{slippage ?? applied ?? "Smart"}{slippage !== undefined || applied !== undefined ? "%" : ""}</span>
+        <strong>{step ? step.toolDetails.name : "Swap settings"}</strong>
+        {step && <b>Best</b>}
+        <ChevronRight size={15} />
+      </button>
+
       {status && <p className={status.error ? "error" : "note"} role="status">{status.text}{" "}
         {status.link ? <a href={status.link} target="_blank" rel="noreferrer">View</a> : null}
         {status.error && !busy && !step && units ? <button type="button" className="link" onClick={() => { setStatus(undefined); setAttempt((n) => n + 1); }}>Retry</button> : null}
       </p>}
+
+      {sheet === "settings" && <SwapSettings
+        slippage={slippage} onSlippage={setSlippage} applied={applied}
+        minReceived={step ? `${pretty(BigInt(step.estimate.toAmountMin), to.decimals)} ${to.symbol}` : "--"}
+        owner={address} recipient={recipient}
+        onRecipient={(next) => setRecipient(next && address ? { owner: address, to: next } : undefined)}
+        provider={step?.toolDetails.name ?? "--"}
+        fee={money(totalFeesUsd).replace("$--", "--")} onClose={closeSheet} />}
+      {sheet === "receive" && address && <ReceiveSheet address={address} onClose={closeSheet} />}
     </section>
   );
 }

@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Avatar } from "../components/Avatar";
+import { readProfile } from "../utils/profile";
 import { ArrowLeftRight, Banknote, Moon, Sun, UserRound, Wallet as WalletIcon } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useWallet } from "../wallet/context";
@@ -12,10 +14,14 @@ const nav = [
 
 export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): void }) {
   const wallet = useWallet();
+  useLocation(); // redraw on page change, so a newly saved picture shows
   return (
     <div className="app-frame">
       <header className="topbar">
-        <Logo />
+        <div className="top-actions">
+          <Link to="/profile" className="top-avatar" aria-label="Profile"><Avatar photo={readProfile(wallet.address).photo} /></Link>
+          <Logo />
+        </div>
         <div className="top-actions">
           <button type="button" className="icon-button" onClick={toggleTheme} aria-label={dark ? "Use light theme" : "Use dark theme"}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
           {wallet.authenticated

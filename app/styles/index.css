@@ -706,3 +706,6 @@ body.dark .qr-scanner{background:var(--surface);border-color:var(--line)}
 .secondary-button.danger-outline{margin-top:28px;border-color:var(--error);color:var(--error);background:none}
 @media (max-width:420px){.bottom-nav .nav-item{padding:10px 12px;gap:5px}}
 @media (max-width:350px){.bottom-nav .nav-item{flex-direction:column;gap:3px;padding:8px 12px;font-size:11px}}
+.top-avatar{display:flex;border-radius:50%}
+.top-avatar .avatar{width:36px;height:36px}
+.top-avatar .avatar svg{width:18px;height:18px}

@@ -142,6 +142,8 @@ If the user has no fee coin, `GasHelp` links to buying CELO, or offers to copy t
 **Swap.** A quote is requested 600ms after input stops and refreshed every 60s. It is tied to a
 `key` of address, tokens and amount, so an old quote cannot be executed for new input. Keep this.
 `executeRoute` runs it, and the user is asked again if the rate changes.
+The row under the button opens Settings: slippage (Smart or custom up to 5%) and receiving address.
+A custom receiving address is shown on the Swap screen and applies to the current wallet only.
 
 **Buy/Sell.** `BuyPage` posts to `/api/fonbnk-url` with the Privy access token. The server verifies
 it, checks the input against its allow-lists, and returns a signed Fonbnk link. The wallet address

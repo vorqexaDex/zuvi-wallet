@@ -84,8 +84,7 @@ export function WalletPage() {
             <Link to="/tokens" className="icon-button add-token" aria-label="Manage tokens" title="Manage tokens"><Plus size={18} /></Link>
           </div>
         </div>
-        {failed.length > 0 && <p className="error">Could not load {failed.join(", ")}. Tap refresh.</p>}
-        {evmFailed.length > 0 && <p className="note">Could not check other tokens on {evmFailed.join(", ")}.</p>}
+        {(failed.length > 0 || evmFailed.length > 0) && <p className="note">Some balances may be out of date. Tap refresh.</p>}
         {visible.length === 0
           ? <div className="empty-state">{loading ? "Loading balances…" : <>{held.some((t) => !chain || t.chainId === chain) ? "Your tokens are switched off. Tap + to show them." : <>{chain ? "No funds on this network." : "No funds yet."} <Link to="/buy">Buy with local currency</Link> or receive crypto.</>}</>}</div>
           : <ul className="token-list">{visible.map((t) => (

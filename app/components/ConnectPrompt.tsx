@@ -7,7 +7,7 @@ export function ConnectButton({ label = "Create wallet" }: { label?: string }) {
       <button className="primary-button" type="button" disabled={!wallet.configured || !wallet.ready || wallet.authenticated} onClick={wallet.login}>
         {!wallet.configured ? "Create wallet" : wallet.authenticated ? "Preparing your wallet…" : label}
       </button>
-      {!wallet.configured && <p className="note">Add your Privy app ID in <code>public/config.js</code> to turn on social sign-in.</p>}
+      {!wallet.configured && <p className="note">Sign-in is unavailable right now.</p>}
     </>
   );
 }

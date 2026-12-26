@@ -64,8 +64,6 @@ export function SwapPage() {
     return () => { active = false; };
   }, [from, to]);
   const [supportedTokens, setSupportedTokens] = useState<Token[]>(TOKENS);
-  const [tokensLoading, setTokensLoading] = useState(true);
-  const [tokensError, setTokensError] = useState(false);
 
   // Prefill the From asset when navigating from a wallet asset's details.
   useEffect(() => {
@@ -109,11 +107,7 @@ export function SwapPage() {
       }
 
       if (active) setSupportedTokens([...catalog.values()]);
-    }).catch(() => {
-      if (active) setTokensError(true);
-    }).finally(() => {
-      if (active) setTokensLoading(false);
-    });
+    }).catch(() => { /* the built-in assets stay available */ });
 
     return () => { active = false; };
   }, []);
@@ -215,7 +209,7 @@ export function SwapPage() {
           const actions = route.steps.flatMap((s) => s.execution?.actions ?? []);
           const latest = actions[actions.length - 1];
           link = [...actions].reverse().find((a) => a.txLink)?.txLink ?? link;
-          if (latest) setStatus({ text: latest.message ?? "Swap in progress…", link });
+          if (latest) setStatus({ text: "Swap in progress…", link });
         },
         acceptExchangeRateUpdateHook: async ({ toToken, oldToAmount, newToAmount }) =>
           window.confirm(`The rate changed. You would get ${pretty(BigInt(newToAmount), toToken.decimals)} ${toToken.symbol} instead of ${pretty(BigInt(oldToAmount), toToken.decimals)}. Continue?`)
@@ -257,8 +251,6 @@ export function SwapPage() {
         <h1>Swap</h1>
         <Link to="/history" className="icon-button" aria-label="Transaction history"><History size={17} /></Link>
       </header>
-      {tokensLoading && <p className="note">Loading supported swap assets…</p>}
-      {tokensError && <p className="note">Some LI.FI assets could not be loaded. Showing the built-in assets instead.</p>}
 
       <div className="swap-box">
         <div className="swap-box-row">

@@ -5,6 +5,7 @@ import { formatUnits } from "viem";
 import { ChainSelect } from "../components/ChainSelect";
 import { useWallet } from "../wallet/context";
 import { TOKENS, getChain, tokenKey } from "../utils/chains";
+import { errorMessage } from "../utils/amount";
 import { getVerifiedKeys } from "../utils/lifi";
 
 type HistoryItem = {
@@ -127,7 +128,10 @@ export function HistoryPage() {
       };
 
       if (!response.ok) {
-        throw new Error(data.error || "Could not load transaction history.");
+        throw new Error(
+          response.status === 401 ? "Please sign in again." :
+          response.status === 429 ? "Too many tries. Wait a minute, then refresh." :
+          "History is unavailable right now. Try again shortly.");
       }
 
       const freshItems = Array.isArray(data.items) ? data.items : [];
@@ -148,7 +152,7 @@ export function HistoryPage() {
       if (!hasCache) {
         setItems([]);
         setWarnings([]);
-        setError(err instanceof Error ? err.message : "Could not load transaction history.");
+        setError(errorMessage(err));
       }
     } finally {
       setLoading(false);
@@ -190,7 +194,7 @@ export function HistoryPage() {
           : <>
               {warnings.length > 0 && (
                 <p className="note">
-                  Some networks could not be checked: {warnings.join("; ")}
+                  Some transactions may be missing. Try refreshing shortly.
                 </p>
               )}
 

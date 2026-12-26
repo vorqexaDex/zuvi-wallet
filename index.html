@@ -8,7 +8,11 @@
     <link rel="icon" type="image/svg+xml" href="/brand/zuvi-favicon.svg" />
     <title>Zuvi Wallet</title>
     <link rel="preconnect" href="https://li.quest" crossorigin />
-  </head>
+    <!-- Loaded here, not from the stylesheet, so the font does not delay the first screen. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+</head>
   <body>
     <div id="root">
       <!-- React replaces this. It appears only if the app has not started after 8 seconds. -->

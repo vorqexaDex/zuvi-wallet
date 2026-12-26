@@ -17,10 +17,17 @@ export function pretty(units: bigint, decimals: number, places = 6): string {
   return `${BigInt(whole).toLocaleString("en-US")}${cut ? `.${cut}` : ""}`;
 }
 
+/** A short message for people. Technical details from libraries and servers are not shown. */
 export function errorMessage(error: unknown): string {
   const e = error as { shortMessage?: string; message?: string };
-  const text = e?.shortMessage ?? e?.message ?? "Something went wrong";
-  return text.length > 180 ? `${text.slice(0, 180)}…` : text;
+  const text = e?.shortMessage ?? e?.message ?? "";
+  if (/reject|denied|cancell?ed/i.test(text)) return "You cancelled the request.";
+  if (/insufficient/i.test(text)) return "Not enough balance for the amount and network fee.";
+  if (/failed to fetch|network|timeout|timed out|load failed/i.test(text)) return "Connection problem. Try again.";
+  if (/no (available )?(quote|route)/i.test(text)) return "No route found. Try another amount or token.";
+  // Our own messages are short plain sentences.
+  const plain = text.length > 0 && text.length <= 100 && !/[{}\[\]<>_]|https?:|0x[0-9a-f]{6}|\b(HTTP|RPC|API|JSON)\b|\n/i.test(text);
+  return plain ? text : "Something went wrong. Please try again.";
 }
 
 /** For sorting only: biggest USD value first, then holdings without a price, then empty. */

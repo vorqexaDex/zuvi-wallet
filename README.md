@@ -80,7 +80,7 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 
 Copy `.env.example` to start. History needs `ETHERSCAN_API_KEY` and `PRIVY_APP_ID`. Never put `ETHERSCAN_API_KEY` or `TATUM_API_KEY` in `public/config.js` or a `VITE_` variable.
 
-**Sync (server only so far).** `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
+**Sync.** Wallet names and pictures sync (`app/utils/sync.ts`); assets and settings do not yet. `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
 settings and pictures in Supabase. It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `PRIVY_APP_ID`;
 run `supabase/setup.sql` once. The secret key gives full database access: server only, never `VITE_`.
 
@@ -134,7 +134,7 @@ Both this list and Assets put the biggest USD holding first.
 A switch only changes what Assets lists. The total balance and Send still include everything held.
 
 **Profile.** `/profile` holds Manage app (import, export, remove, restore), the wallet name and picture
-(saved on this device only), and placeholder pages for security, support and about.
+(synced between devices), and placeholder pages for security, support and about.
 
 **Remove wallet.** Hides a wallet on this device only, and can be restored. Privy does not delete
 embedded wallets, so never word this as permanent deletion. The last wallet cannot be removed.

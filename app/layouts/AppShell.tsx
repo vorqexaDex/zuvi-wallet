@@ -1,6 +1,8 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
-import { readProfile } from "../utils/profile";
+import { useProfile } from "../wallet/useProfile";
+import { syncProfiles } from "../utils/sync";
 import { ArrowLeftRight, Banknote, Moon, Sun, UserRound, Wallet as WalletIcon } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useWallet } from "../wallet/context";
@@ -14,12 +16,18 @@ const nav = [
 
 export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): void }) {
   const wallet = useWallet();
-  useLocation(); // redraw on page change, so a newly saved picture shows
+  const profile = useProfile(wallet.address);
+  const addresses = wallet.addresses.join();
+  useEffect(() => {
+    if (!wallet.authenticated || !addresses) return;
+    // If this fails, the browser copy stays and the next visit tries again.
+    syncProfiles(wallet.getAccessToken, addresses.split(",")).catch(() => {});
+  }, [wallet.authenticated, addresses]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="app-frame">
       <header className="topbar">
         <div className="top-actions">
-          <Link to="/profile" className="top-avatar" aria-label="Profile"><Avatar photo={readProfile(wallet.address).photo} /></Link>
+          <Link to="/profile" className="top-avatar" aria-label="Profile"><Avatar photo={profile.photo} /></Link>
           <Logo />
         </div>
         <div className="top-actions">

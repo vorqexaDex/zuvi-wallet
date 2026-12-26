@@ -15,6 +15,8 @@ import { holdingRank, pretty } from "../utils/amount";
 import { formatUnits, type Address } from "viem";
 import { isListed } from "../utils/token-prefs";
 import { usePortfolio } from "../wallet/usePortfolio";
+import { markChanged } from "../utils/pending";
+import { useSynced } from "../wallet/useSynced";
 import { readProfile } from "../utils/profile";
 import { LAST_ADDRESS, readCache } from "../utils/cache";
 
@@ -27,7 +29,8 @@ export function WalletPage() {
   const [sheet, setSheet] = useState<"send" | "receive">();
   const [chain, setChain] = useState(0);
   const [hidden, setHidden] = useState(() => localStorage.getItem("zuvi-hide-balance") === "1");
-  const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); setHidden(!hidden); };
+  const toggleHidden = () => { localStorage.setItem("zuvi-hide-balance", hidden ? "0" : "1"); markChanged("settings", "hideBalance"); setHidden(!hidden); };
+  useSynced(() => setHidden(localStorage.getItem("zuvi-hide-balance") === "1"));
   const close = useCallback(() => setSheet(undefined), []);
 
   // The switches only choose what is listed. The total still counts everything held.

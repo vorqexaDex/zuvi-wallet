@@ -80,7 +80,7 @@ Defaults are in `app/utils/runtime-config.ts`. A new key must be added there too
 
 Copy `.env.example` to start. History needs `ETHERSCAN_API_KEY` and `PRIVY_APP_ID`. Never put `ETHERSCAN_API_KEY` or `TATUM_API_KEY` in `public/config.js` or a `VITE_` variable.
 
-**Sync.** Wallet names, pictures and removed wallets sync (`app/utils/sync.ts`); assets and settings do not yet. `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
+**Sync.** Wallet names, pictures, removed wallets, asset choices, theme and hide balance sync (`app/utils/sync.ts`). `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
 settings and pictures in Supabase. It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `PRIVY_APP_ID`;
 run `supabase/setup.sql` once. The secret key gives full database access: server only, never `VITE_`.
 

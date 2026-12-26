@@ -1,11 +1,12 @@
 import { readProfile, saveProfile, type Profile } from "./profile";
+import { syncPrefs, type RemotePrefs } from "./sync-prefs";
 import { readPending, readRemoved, writeRemoved } from "./removed";
 
-// Keeps wallet names and pictures the same on every device. The browser copy is used
+// Keeps names, pictures, removed wallets, assets and settings the same on every device. The browser copy is used
 // straight away; a change that has not reached the server yet is marked `unsynced`.
 
 type GetToken = () => Promise<string | null>;
-interface Remote { data: { profiles?: Record<string, { name?: string }>; removed?: Record<string, boolean> }; photos: Record<string, string>; }
+interface Remote { data: { profiles?: Record<string, { name?: string }>; removed?: Record<string, boolean> } & RemotePrefs; photos: Record<string, string>; }
 
 async function call<T>(getToken: GetToken, body: object): Promise<T> {
   const token = await getToken();
@@ -53,6 +54,7 @@ async function syncRemoved(getToken: GetToken, remote: Record<string, boolean>) 
 
 export const syncProfiles = (getToken: GetToken, addresses: string[]) => inTurn(async () => {
   const remote = await call<Remote>(getToken, { action: "load" });
+  await syncPrefs((data) => call(getToken, { action: "save", data }), remote.data);
   await syncRemoved(getToken, remote.data.removed ?? {});
   for (const address of addresses) {
     const key = address.toLowerCase();
@@ -63,3 +65,7 @@ export const syncProfiles = (getToken: GetToken, addresses: string[]) => inTurn(
     else if (local.name || local.photo) await upload(getToken, address); // first time: send what is here
   }
 });
+
+/** Sends just the asset and setting changes, without downloading everything. */
+export const pushPrefs = (getToken: GetToken) =>
+  inTurn(() => syncPrefs((data) => call(getToken, { action: "save", data })));

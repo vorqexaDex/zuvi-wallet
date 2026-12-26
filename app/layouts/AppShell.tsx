@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { useProfile } from "../wallet/useProfile";
-import { syncProfiles } from "../utils/sync";
+import { pushPrefs, syncProfiles } from "../utils/sync";
+import { LOCAL_CHANGE } from "../utils/pending";
 import { ArrowLeftRight, Banknote, Moon, Sun, UserRound, Wallet as WalletIcon } from "lucide-react";
 import { Logo } from "../components/Logo";
 import { useWallet } from "../wallet/context";
@@ -23,6 +24,18 @@ export function AppShell({ dark, toggleTheme }: { dark: boolean; toggleTheme(): 
     // If this fails, the browser copy stays and the next visit tries again.
     syncProfiles(wallet.getAccessToken, addresses.split(",")).catch(() => {});
   }, [wallet.authenticated, addresses]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!wallet.authenticated) return;
+    let timer: ReturnType<typeof setTimeout>;
+    // Wait for a pause, so several quick switches are sent together.
+    const changed = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { pushPrefs(wallet.getAccessToken).catch(() => {}); }, 1500);
+    };
+    window.addEventListener(LOCAL_CHANGE, changed);
+    return () => window.removeEventListener(LOCAL_CHANGE, changed);
+  }, [wallet.authenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="app-frame">
       <header className="topbar">

@@ -1,5 +1,6 @@
-// Which tokens the user switched on or off. Public data only, saved on this device.
+// Which tokens the user switched on or off. Public data only, synced between devices.
 import { readCache, writeCache } from "./cache";
+import { markChanged } from "./pending";
 import { TOKENS, tokenKey, type Token } from "./chains";
 
 export type TokenPrefs = Record<string, { on: boolean; token: Token }>;
@@ -12,6 +13,7 @@ export const readTokenPrefs = () => readCache<TokenPrefs>(KEY) ?? {};
 export function saveTokenPref(token: Token, on: boolean): TokenPrefs {
   const next = { ...readTokenPrefs(), [tokenKey(token)]: { on, token } };
   writeCache(KEY, next);
+  markChanged("tokens", tokenKey(token));
   return next;
 }
 

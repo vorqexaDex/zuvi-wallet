@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatUnits, type Address } from "viem";
 import { useBalances } from "./useBalances";
 import { useEvmExtra } from "./useEvmExtra";
+import { useSynced } from "./useSynced";
 import { TOKENS, tokenKey } from "../utils/chains";
 import { getPrices } from "../utils/lifi";
 import { pinnedTokens, readTokenPrefs } from "../utils/token-prefs";
@@ -11,7 +12,8 @@ import { readCache, writeCache } from "../utils/cache";
 export function usePortfolio(address?: Address) {
   const { balances, loading, failed, refresh } = useBalances(address);
   const [prices, setPrices] = useState<Record<string, number>>(() => readCache("zuvi-prices") ?? {});
-  const [prefs] = useState(readTokenPrefs);
+  const [prefs, setPrefs] = useState(readTokenPrefs);
+  useSynced(() => setPrefs(readTokenPrefs()));
   const pinned = useMemo(() => pinnedTokens(prefs), [prefs]);
   const evm = useEvmExtra(address, pinned);
 

@@ -1,4 +1,6 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { markChanged } from "./utils/pending";
+import { useSynced } from "./wallet/useSynced";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./layouts/AppShell";
@@ -28,10 +30,12 @@ const page = (name: string, element: ReactNode) => (
 export default function App() {
   const [dark, setDark] = useState(initialDark);
   useEffect(() => { document.body.classList.toggle("dark", dark); }, [dark]);
-  const toggle = () => setDark((d) => {
-    try { localStorage.setItem("zuvi-theme", d ? "light" : "dark"); } catch { /* storage blocked */ }
-    return !d;
-  });
+  useSynced(() => setDark(initialDark()));
+  const toggle = () => {
+    try { localStorage.setItem("zuvi-theme", dark ? "light" : "dark"); } catch { /* storage blocked */ }
+    markChanged("settings", "theme");
+    setDark(!dark);
+  };
 
   return (
     <WalletProvider dark={dark}>

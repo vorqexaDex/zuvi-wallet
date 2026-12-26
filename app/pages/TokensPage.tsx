@@ -9,6 +9,7 @@ import { useBalances } from "../wallet/useBalances";
 import { useEvmExtra } from "../wallet/useEvmExtra";
 import { CHAINS, NATIVE, NATIVE_ALIASES, TOKENS, getChain, tokenKey, type Token } from "../utils/chains";
 import { allTokens } from "../utils/lifi";
+import { useSynced } from "../wallet/useSynced";
 import { isListed, pinnedTokens, readTokenPrefs, saveTokenPref } from "../utils/token-prefs";
 import { holdingRank, pretty } from "../utils/amount";
 
@@ -39,6 +40,7 @@ export function TokensPage() {
   const wallet = useWallet();
   const { address } = wallet;
   const [prefs, setPrefs] = useState(readTokenPrefs);
+  useSynced(() => setPrefs(readTokenPrefs()));
   const [catalog, setCatalog] = useState<Entry[]>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);

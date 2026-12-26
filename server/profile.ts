@@ -98,8 +98,8 @@ export async function handleProfile(request: Request, env: Env): Promise<Respons
       for (const field of FIELDS) {
         const value = body.data?.[field];
         if (value === undefined || value === null || typeof value !== "object") continue;
-        // Names and removals are merged per wallet, so saving one does not erase the others.
-        next[field] = field === "profiles" || field === "removed" ? { ...(data[field] as object), ...value } : value;
+        // Merged entry by entry, so saving one does not erase the others.
+        next[field] = { ...(data[field] as object), ...value };
       }
       if (JSON.stringify(next).length > MAX_DATA) return json(413, { error: "Too much data." });
       await save(next);

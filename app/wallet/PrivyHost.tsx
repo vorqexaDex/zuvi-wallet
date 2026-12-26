@@ -70,11 +70,10 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
       async getWalletClient(chainId) {
         const { embedded, address } = need();
         await embedded.switchChain(chainId);
-        return createWalletClient({
-          account: address,
-          chain: getChain(chainId),
-          transport: custom(await embedded.getEthereumProvider())
-        });
+        const provider = await embedded.getEthereumProvider();
+        // The provider can still report the old network, so switch it directly too.
+        await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: `0x${chainId.toString(16)}` }] });
+        return createWalletClient({ account: address, chain: getChain(chainId), transport: custom(provider) });
       }
     };
   }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed]);

@@ -18,7 +18,7 @@ const SECTIONS: [string, string[]][] = [
     "No app or device is completely secure, so we cannot promise your funds will never be at risk."
   ]],
   ["What we keep", [
-    "If you are signed in, our database (Supabase) keeps your wallet names, profile pictures, removed wallets, asset choices, theme and hide balance setting, linked to your Privy user ID, so they follow you between devices.",
+    "If you are signed in, our database (Supabase) keeps your wallet names, profile pictures, removed wallets, asset choices, theme and hide balance setting, linked to your Privy user ID, so they follow you between devices. We also keep your invite code and, if you joined through a friend's link, who invited you, and your referral wallet address. Half of Zuvi's swap fee goes to the person who invited you.",
     "Your browser also saves some of this, plus your wallet address and recent balances and prices, so the app loads faster.",
     "Zuvi's own code has no advertising or analytics trackers. Privy and other services may use their own browser storage."
   ]],

@@ -17,6 +17,10 @@ export interface Wallet {
   sendTransaction(tx: { chainId: number; to: Address; value?: bigint; data?: Hex }): Promise<Hex>;
   getWalletClient(chainId: number): Promise<WalletClient>;
   getAccessToken(): Promise<string | null>;
+  /** A second wallet that only receives referral earnings. Not listed in `addresses`. */
+  referralAddress?: Address;
+  createReferralWallet(): Promise<void>;
+  sendFromReferral(tx: { chainId: number; to: Address; value?: bigint; data?: Hex }): Promise<Hex>;
 }
 
 const unavailable = async (): Promise<never> => { throw new Error("Sign-in is not configured yet"); };
@@ -24,7 +28,8 @@ const unavailable = async (): Promise<never> => { throw new Error("Sign-in is no
 export const unconfiguredWallet: Wallet = {
   configured: false, ready: true, authenticated: false, addresses: [], removeWallet: () => {},
   login: () => {}, logout: () => {}, exportKey: () => {}, selectAddress: () => {}, importKey: unavailable,
-  sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null
+  sendTransaction: unavailable, getWalletClient: unavailable, getAccessToken: async () => null,
+  createReferralWallet: unavailable, sendFromReferral: unavailable
 };
 
 export const WalletContext = createContext<Wallet>(unconfiguredWallet);

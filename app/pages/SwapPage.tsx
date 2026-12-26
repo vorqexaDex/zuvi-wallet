@@ -1,3 +1,4 @@
+import { lifiFee } from "../utils/fees";
 import { Spinner } from "../components/Spinner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -132,6 +133,7 @@ export function SwapPage() {
         const result = await getQuote(lifi, {
           fromAddress: address, fromChain: from.chainId, toChain: to.chainId,
           fromToken: from.address, toToken: to.address, fromAmount: units.toString(),
+          ...lifiFee(address),
           ...(slippage !== undefined ? { slippage: slippage / 100 } : {}),
           ...(recipient ? { toAddress: recipient } : {})
         }, { signal: controller.signal });

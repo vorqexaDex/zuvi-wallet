@@ -84,7 +84,7 @@ Copy `.env.example` to start. History needs `ETHERSCAN_API_KEY` and `PRIVY_APP_I
 
 **Sync.** Wallet names, pictures, removed wallets, asset choices, theme and hide balance sync (`app/utils/sync.ts`). `server/profile.ts` (`POST /api/profile`) keeps each signed-in user's
 settings and pictures in Supabase. It needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `PRIVY_APP_ID`;
-run `supabase/setup.sql` once. The secret key gives full database access: server only, never `VITE_`.
+run `supabase/setup.sql` once, then `supabase/referrals.sql` and `supabase/referral-wallet.sql` once each. The secret key gives full database access: server only, never `VITE_`.
 
 ## 7. File map
 ```
@@ -106,6 +106,11 @@ app/components/ProfileDrawer.tsx    Side panel: header picture or swipe right fr
 app/utils/profile-menu.ts           Menu shared by the panel and the Profile page
 app/components/SecurityPrivacy.tsx  Security and privacy text
 app/components/TermsOfUse.tsx   Terms of Use text
+app/components/Referral.tsx     Invite link and friend count
+app/utils/fees.ts               Fee split with the referrer
+app/components/ReferralEarnings.tsx  Earnings balance and Claim
+app/utils/referral.ts           Saves where the referrer is paid
+server/referral.ts              SERVER ONLY: invite codes and counts
 app/components/RemoveSheet.tsx  Warning and confirmation before removing a wallet
 app/components/AssetCard.tsx  Draggable card that shows AssetDetails over the wallet
 app/wallet/context.ts       Wallet interface used by all screens, plus the "not configured" stand-in
@@ -142,6 +147,14 @@ A switch only changes what Assets lists. The total balance and Send still includ
 
 **Profile.** `/profile` holds Manage account (picture, wallet name, import, export, remove, restore)
 (synced between devices), the Terms of Use (`components/TermsOfUse.tsx`, a draft not reviewed by a lawyer), Security and privacy (`components/SecurityPrivacy.tsx`), and a placeholder page for support. Update the terms when data handling, fees or providers change.
+
+**Invite friends.** `/profile/referral` shows the user's code, a box for a friend's code, earnings and Claim.
+`server/referral.ts` handles it through `/api/profile`. A friend counts only if they have no saved data
+when they first sign in, and can enter a code for 7 days.
+
+The referrer gets 50% of Zuvi's swap fee, paid on chain by LI.FI (`distributionFees`) into a second Privy
+wallet (index 1), and claims it to the main wallet, paying gas (minimum $1 per network). Any new paid
+feature must use `splitFee` in `app/utils/fees.ts`.
 
 **Remove wallet.** Hides a wallet on all of the user's devices (Privy cannot delete it). There is no
 restore button: importing its private key brings it back. Never word this as permanent deletion.

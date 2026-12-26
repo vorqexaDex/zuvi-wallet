@@ -1,5 +1,6 @@
 import { readProfile, saveProfile, type Profile } from "./profile";
 import { syncPrefs, type RemotePrefs } from "./sync-prefs";
+import { writePayTo } from "./referral";
 import { readPending, readRemoved, writeRemoved } from "./removed";
 
 // Keeps names, pictures, removed wallets, assets and settings the same on every device. The browser copy is used
@@ -52,7 +53,17 @@ async function syncRemoved(getToken: GetToken, remote: Record<string, boolean>) 
   if (!same || Object.keys(pending).length !== Object.keys(readPending()).length) writeRemoved(list, pending);
 }
 
+export interface ReferralInfo { code: string; invited: number; canEnter: boolean; referred: boolean; payTo: string | null }
+
+export async function fetchReferral(getToken: GetToken, payers: string[], extra: { ref?: string; wallet?: string } = {}) {
+  const info = await call<ReferralInfo>(getToken, { action: "referral", ...extra });
+  for (const payer of payers) writePayTo(payer, info.payTo);
+  return info;
+}
+
 export const syncProfiles = (getToken: GetToken, addresses: string[]) => inTurn(async () => {
+  // Before anything is saved, while a new user still has no data. A failure does not stop the sync.
+  await fetchReferral(getToken, addresses).catch(() => {});
   const remote = await call<Remote>(getToken, { action: "load" });
   await syncPrefs((data) => call(getToken, { action: "save", data }), remote.data);
   await syncRemoved(getToken, remote.data.removed ?? {});

@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { Env } from "./fonbnk.js";
+import { referral } from "./referral.js";
 
 // Stores each signed-in user's own settings in Supabase. Never stores keys or seed phrases.
 // The user ID always comes from the verified Privy token, never from the request body.
@@ -62,7 +63,7 @@ export async function handleProfile(request: Request, env: Env): Promise<Respons
 
   const text = await request.text();
   if (text.length > MAX_BODY) return json(413, { error: "Too much data." });
-  let body: { action?: string; data?: Record<string, unknown>; address?: string; photo?: string | null };
+  let body: { action?: string; data?: Record<string, unknown>; address?: string; photo?: string | null; ref?: unknown; wallet?: unknown };
   try { body = JSON.parse(text) ?? {}; }
   catch { return json(400, { error: "Invalid request." }); }
 
@@ -73,7 +74,12 @@ export async function handleProfile(request: Request, env: Env): Promise<Respons
   try {
     const found = await db(`/rest/v1/user_data?user_id=eq.${encodeURIComponent(user)}&select=data`);
     if (!found.ok) throw new Error(`Read failed: ${found.status}`);
-    const data: Data = ((await found.json()) as { data: Data }[])[0]?.data ?? {};
+    const rows = (await found.json()) as { data: Data }[];
+    const data: Data = rows[0]?.data ?? {};
+
+    // Someone with saved settings is not new, so cannot be counted as invited.
+    // The app calls this first at sign-in, before anything is saved.
+    if (body.action === "referral") return json(200, await referral(db, user, rows.length === 0, body.ref, body.wallet));
 
     const save = async (next: Data) => {
       const saved = await db("/rest/v1/user_data?on_conflict=user_id", {

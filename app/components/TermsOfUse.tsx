@@ -46,7 +46,7 @@ export function TermsOfUse() {
       "Do not use Zuvi for fraud, money laundering, financing terrorism, evading sanctions or any other illegal act. Do not attack, overload or misuse the service."
     ]],
     ["Your information", [
-      "To work, Zuvi uses your login details through Privy and your public wallet address. If you are signed in, our database (Supabase) keeps your wallet names, pictures, removed wallets, asset choices and display settings.",
+      "To work, Zuvi uses your login details through Privy and your public wallet address. If you are signed in, our database (Supabase) keeps your wallet names, pictures, removed wallets, asset choices and display settings. It also keeps your invite code and, if you joined through a friend's link, who invited you, and your referral wallet address. Half of Zuvi's swap fee goes to the person who invited you.",
       "Your wallet address is shared with services that read the blockchain, find swaps and load history, including Alchemy, LI.FI, Etherscan and Tatum. Our host (Vercel) and other services, including Google Fonts, may receive technical data such as your IP address. Some data is also saved in your browser.",
       "Blockchain records are public and permanent. We cannot delete them."
     ]],

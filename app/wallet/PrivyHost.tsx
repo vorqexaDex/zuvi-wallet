@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import {
-  PrivyProvider, useExportWallet, useImportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
+  PrivyProvider, useCreateWallet, useExportWallet, useImportWallet, usePrivy, useSendTransaction, useWallets, type PrivyClientConfig
 } from "@privy-io/react-auth";
 import { createWalletClient, custom, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -11,11 +11,12 @@ import { CHAINS, getChain } from "../utils/chains";
 import type { Wallet } from "./context";
 
 function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
-  const { ready, authenticated, login, logout, getAccessToken } = usePrivy();
+  const { user, ready, authenticated, login, logout, getAccessToken } = usePrivy();
   const { wallets, ready: walletsReady } = useWallets();
   const { sendTransaction } = useSendTransaction();
   const { exportWallet } = useExportWallet();
   const { importWallet } = useImportWallet();
+  const { createWallet } = useCreateWallet();
   const [selected, setSelected] = useState(() => localStorage.getItem("zuvi-wallet-address"));
   const [removed, setRemoved] = useState(readRemoved);
   useEffect(() => {
@@ -23,7 +24,11 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
     window.addEventListener(REMOVED_CHANGED, changed);
     return () => window.removeEventListener(REMOVED_CHANGED, changed);
   }, []);
-  const all = wallets.filter((w) => w.walletClientType === "privy");
+  // The referral wallet is the second one Privy derives for the account (index 1).
+  const referralAddress = user?.linkedAccounts.flatMap((a) =>
+    a.type === "wallet" && a.walletClientType === "privy" && a.chainType === "ethereum" && !a.imported && a.walletIndex === 1
+      ? [a.address as Address] : [])[0];
+  const all = wallets.filter((w) => w.walletClientType === "privy" && w.address !== referralAddress);
   const kept = all.filter((w) => !removed.includes(w.address.toLowerCase()));
   // Never leave a signed-in user with no wallet at all.
   const owned = kept.length ? kept : all;
@@ -67,6 +72,13 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
         const { hash } = await sendTransaction(tx, { address: from });
         return hash;
       },
+      referralAddress: authenticated ? referralAddress : undefined,
+      async createReferralWallet() { await createWallet({ createAdditional: true }); },
+      async sendFromReferral(tx) {
+        if (!referralAddress) throw new Error("Your referral wallet is not ready.");
+        const { hash } = await sendTransaction(tx, { address: referralAddress });
+        return hash;
+      },
       async getWalletClient(chainId) {
         const { embedded, address } = need();
         await embedded.switchChain(chainId);
@@ -76,7 +88,7 @@ function PrivyBridge({ onWallet }: { onWallet(wallet: Wallet): void }) {
         return createWalletClient({ account: address, chain: getChain(chainId), transport: custom(provider) });
       }
     };
-  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed]);
+  }, [loaded, authenticated, address, embedded, login, logout, getAccessToken, sendTransaction, exportWallet, importWallet, wallets, removed, referralAddress, createWallet]);
 
   useEffect(() => { onWallet(value); }, [value, onWallet]);
   return null;

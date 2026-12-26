@@ -720,3 +720,10 @@ button .spinner,.toast .spinner{margin:0 auto;width:18px;height:18px}
 .drawer-user small{color:var(--muted)}
 .drawer hr{width:100%;margin:10px 0;border:0;border-top:1px solid var(--line)}
 @keyframes drawer-in{from{transform:translateX(-100%)}}
+
+.referral{display:flex;flex-direction:column;gap:16px}
+.referral .balance-card .primary-button{background:#fff;color:var(--zuvi-maroon)}
+.referral .card>.field:first-child{margin-top:0}
+.referral-code{display:block;text-align:center;font-size:28px;letter-spacing:.14em;margin:8px 0;user-select:all}
+.referral-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.referral-head .balance-chip{background:rgba(255,255,255,.16);color:#fff}

@@ -8,6 +8,7 @@ import { Avatar } from "../components/Avatar";
 import { AddressChip } from "../components/AddressChip";
 import { ConnectButton } from "../components/ConnectPrompt";
 import { Sheet } from "../components/Sheet";
+import { SecurityPrivacy } from "../components/SecurityPrivacy";
 import { TermsOfUse } from "../components/TermsOfUse";
 import { ImportSheet } from "../components/ImportSheet";
 import { RemoveSheet } from "../components/RemoveSheet";
@@ -51,7 +52,7 @@ export function ProfilePage() {
     <section className="screen">
       <Link to="/profile" className="history-back"><ChevronLeft size={15} />Profile</Link>
       <h1>{title}</h1>
-      {section === "manage" ? <ManageAccount /> : section === "terms" ? <TermsOfUse /> : <div className="empty-state">Coming soon.</div>}
+      {section === "manage" ? <ManageAccount /> : section === "terms" ? <TermsOfUse /> : section === "security" ? <SecurityPrivacy /> : <div className="empty-state">Coming soon.</div>}
     </section>
   );
 }

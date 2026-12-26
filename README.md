@@ -102,6 +102,7 @@ app/pages/SwapPage.tsx      LI.FI quote and swap
 app/pages/BuyPage.tsx       Buy and sell placeholder
 app/components/             Logo, Sheet (pop-up), SendSheet, ReceiveSheet, TokenSelect, ConnectPrompt
 app/components/AddressChip.tsx  Wallet address with tap to copy
+app/components/SecurityPrivacy.tsx  Security and privacy text
 app/components/TermsOfUse.tsx   Terms of Use text
 app/components/RemoveSheet.tsx  Warning and confirmation before removing a wallet
 app/components/AssetCard.tsx  Draggable card that shows AssetDetails over the wallet
@@ -137,7 +138,7 @@ Both this list and Assets put the biggest USD holding first.
 A switch only changes what Assets lists. The total balance and Send still include everything held.
 
 **Profile.** `/profile` holds Manage account (picture, wallet name, import, export, remove, restore)
-(synced between devices), the Terms of Use (`components/TermsOfUse.tsx`, a draft not reviewed by a lawyer), and placeholder pages for security and support. Update the terms when data handling, fees or providers change.
+(synced between devices), the Terms of Use (`components/TermsOfUse.tsx`, a draft not reviewed by a lawyer), Security and privacy (`components/SecurityPrivacy.tsx`), and a placeholder page for support. Update the terms when data handling, fees or providers change.
 
 **Remove wallet.** Hides a wallet on all of the user's devices (Privy cannot delete it). There is no
 restore button: importing its private key brings it back. Never word this as permanent deletion.
